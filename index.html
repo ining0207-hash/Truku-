@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<!-- 雲端同步要連到 Supabase（與初級學習島同一個專案）：明確放行 connect-src，沙盒預覽與匯出檔都能連。 -->
-<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https: wss://*.supabase.co">
+<!-- 雲端同步要連到 Supabase（與初級學習島同一個專案）：明確放行 connect-src，
+     和初級學習島同一行寫法，沙盒預覽與匯出的 index.html 都帶著這行才能連雲端。 -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https: https://*.supabase.co wss://*.supabase.co">
 <link rel="preconnect" href="https://djhjhhsecegmimjgobjm.supabase.co" crossorigin>
 <link rel="icon" href="data:,">
 <title>太魯閣族語織紋收集遊戲封面</title>
@@ -553,6 +554,45 @@
     color:#4c3a28;margin:10px auto 0;max-width:540px}
   .ending-text b{color:#174f47}
   #game9 .full-cloth{width:min(360px,88vw);gap:12px 10px}
+  /* level 9 RPG: choose hunter / weaver, walk the mountain path */
+  .char-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .char-card{border:3.5px solid #2b2118;border-radius:20px;cursor:pointer;font:inherit;color:#2b2118;
+    background:linear-gradient(180deg,#eaf6f0 0%,#fff6e3 78%);box-shadow:0 6px 0 rgba(43,33,24,.85);
+    padding:12px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:3px;
+    transition:transform .15s,box-shadow .15s,background .2s}
+  .char-card:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(43,33,24,.85)}
+  .char-card .char-art{display:block;height:158px}
+  .char-card .char-art svg{height:158px;width:auto;display:block}
+  .char-card .char-name{font-size:25px;font-weight:900;line-height:1.2}
+  .char-card .char-desc{font-size:14.5px;font-weight:700;color:#7a6650;line-height:1.45;text-align:center}
+  .char-card.selected{background:linear-gradient(180deg,#fde3ea 0%,#fff0d6 80%);
+    outline:4px solid #d94f70;outline-offset:2px}
+  .char-card.selected .char-name{color:#94304d}
+  .walk-how{margin:12px 2px 0;font-size:16px;font-weight:800;color:#4c3a28;line-height:1.55}
+  .walk-scene{position:relative;margin-top:14px;border:3.5px solid #2b2118;border-radius:20px;
+    overflow:hidden;box-shadow:0 7px 0 rgba(43,33,24,.85);background:#cfeeea;touch-action:pan-y}
+  .walk-scene svg{display:block;width:100%;height:auto}
+  .walk-banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);
+    background:#2b2118;color:#fff6e3;border-radius:999px;padding:9px 20px;
+    font-weight:900;font-size:17px;white-space:nowrap;box-shadow:0 4px 0 rgba(43,33,24,.5)}
+  .walk-controls{display:flex;align-items:stretch;gap:10px;margin-top:12px}
+  .walk-btn{flex:0 0 92px;min-height:66px;border:3.5px solid #2b2118;border-radius:18px;cursor:pointer;
+    font:inherit;font-size:30px;font-weight:900;color:#fff;background:#b83a5e;
+    box-shadow:0 6px 0 rgba(43,33,24,.85);touch-action:none;user-select:none;-webkit-user-select:none}
+  .walk-btn:active,.walk-btn.held{transform:translateY(4px);box-shadow:0 2px 0 rgba(43,33,24,.85);background:#94304d}
+  .walk-status{flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center;
+    border:3px dashed #c9a24d;border-radius:18px;background:#fff6e3;padding:8px 10px;
+    font-weight:900;font-size:16.5px;line-height:1.45;color:#4c3a28}
+  .walk-auto{width:100%;justify-content:center;margin-top:10px}
+  .btn:disabled{opacity:.5;cursor:default}
+  @media (max-width:640px){
+    .char-card .char-art{height:132px}
+    .char-card .char-art svg{height:132px}
+    .char-card .char-name{font-size:22px}
+    .walk-btn{flex-basis:76px;min-height:62px}
+    .walk-status{font-size:15px}
+    .walk-banner{font-size:15px;padding:8px 15px}
+  }
   @media (max-width:640px){
     #game9 .garden{height:62px}
     #game9 .bubble{padding:12px 15px;margin-top:10px}
@@ -746,6 +786,7 @@
   .lock-card p{line-height:1.65;font-weight:600;color:#5b4632}
   .lock-card input{width:100%;font:inherit;font-weight:800;font-size:17px;border:2.5px solid #2b2118;border-radius:14px;
     padding:11px 14px;min-height:50px;margin-top:10px;background:#fff;color:#2b2118}
+  .lock-card.shake{animation:acctShake .45s}
   .prompt-overlay{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
     background:rgba(43,33,24,.45);padding:16px}
   .prompt-overlay.open{display:flex}
@@ -762,6 +803,172 @@
     .acct-btn{font-size:14.5px;padding:7px 14px;min-height:44px}
     .stu-levels{grid-template-columns:repeat(2,1fr)}
     .teacher-sec{padding:14px}
+  }
+
+  /* ---------- homepage forest quest: hunter / weaver walks the island ---------- */
+  body.forest .title-card,body.forest .progress,body.forest .bottom{display:none}
+  #forest{position:fixed;inset:0;z-index:30;display:none;touch-action:none}
+  #forest.open{display:block}
+  .forest-banner{
+    position:absolute;left:50%;top:calc(12px + env(safe-area-inset-top,0px));
+    transform:translateX(-50%);width:min(620px,calc(100vw - 20px));text-align:center;
+    background:rgba(255,250,238,.96);border:3px solid #2b2118;border-radius:20px;
+    box-shadow:0 6px 0 rgba(43,33,24,.85);padding:10px 16px 11px;pointer-events:none;
+  }
+  .forest-banner .fb-kicker{font-weight:900;font-size:13.5px;letter-spacing:.08em;color:#0f7a6a}
+  .forest-banner .fb-mission{font-family:"Noto Serif TC","Noto Sans TC",serif;font-weight:900;
+    font-size:clamp(24px,5vw,34px);line-height:1.25;margin-top:1px}
+  .forest-banner .fb-mission b{color:#c1272d}
+  .forest-banner .fb-hint{font-weight:800;font-size:14.5px;color:#5b4632;margin-top:2px;line-height:1.45}
+  .forest-stamps{display:flex;gap:7px;justify-content:center;margin-top:8px}
+  .forest-stamps i{width:15px;height:15px;transform:rotate(45deg);border:2.5px solid #2b2118;
+    border-radius:3px;background:#fff;transition:background .3s}
+  .forest-stamps i.on{background:#f2b63c}
+  .forest-stamps i.now{outline:3px solid #c1272d;outline-offset:1px}
+  .forest-target{
+    position:absolute;left:0;top:0;transform:translate(-50%,-100%);border:0;background:none;padding:0;
+    font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;
+    width:84px;-webkit-tap-highlight-color:transparent;will-change:left,top;z-index:4;
+  }
+  .forest-target.off{visibility:hidden;pointer-events:none}
+  .forest-target .ft-icon{
+    width:54px;height:54px;border-radius:50%;border:3px solid #2b2118;background:rgba(255,250,238,.95);
+    box-shadow:0 4px 0 rgba(43,33,24,.85);display:flex;align-items:center;justify-content:center;
+    overflow:hidden;position:relative;transition:transform .15s,background .2s;
+  }
+  .forest-target .ft-icon svg{width:44px;height:44px;display:block}
+  .forest-target .ft-label{
+    background:rgba(43,33,24,.88);color:#fff6e3;border-radius:999px;padding:2px 11px;
+    font-weight:900;font-size:13.5px;line-height:1.5;white-space:nowrap;
+  }
+  .forest-target:active .ft-icon{transform:translateY(3px)}
+  .forest-target.current .ft-icon{background:#fdeec9;outline:4px solid #f2b63c;outline-offset:2px}
+  .forest-target.current::before{
+    content:"";position:absolute;left:50%;top:-17px;transform:translateX(-50%) rotate(45deg);
+    width:15px;height:15px;background:#c1272d;border:2.5px solid #2b2118;border-radius:3px;
+    animation:forestBob 1s ease-in-out infinite alternate;
+  }
+  .forest-target.done .ft-icon{background:#159e8c}
+  .forest-target.done .ft-label{background:#0f7a6a}
+  .forest-target.done .ft-icon::after{
+    content:"✓";position:absolute;right:1px;top:-3px;width:21px;height:21px;border-radius:50%;
+    background:#f2b63c;border:2.5px solid #2b2118;color:#2b2118;font-weight:900;font-size:13px;
+    display:flex;align-items:center;justify-content:center;line-height:1;
+  }
+  @keyframes forestBob{from{margin-top:0}to{margin-top:7px}}
+  #forestGuideArrow{
+    position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;z-index:5;
+    border-radius:50%;border:3px solid #2b2118;background:#f2b63c;color:#2b2118;
+    box-shadow:0 4px 0 rgba(43,33,24,.85);display:none;flex-direction:column;
+    align-items:center;justify-content:center;pointer-events:none;line-height:1;
+  }
+  #forestGuideArrow.show{display:flex}
+  #forestGuideArrow .ga-arrow{display:block;font-size:21px;font-weight:900}
+  #forestGuideArrow .ga-num{font-size:12.5px;font-weight:900;margin-top:1px}
+  .forest-toast{
+    position:absolute;left:50%;bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(14px);z-index:6;opacity:0;pointer-events:none;
+    background:#2b2118;color:#fff6e3;border-radius:999px;padding:10px 20px;max-width:calc(100vw - 24px);
+    font-weight:900;font-size:15.5px;text-align:center;line-height:1.45;
+    transition:opacity .25s,transform .25s;
+  }
+  .forest-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .forest-bar{
+    position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;
+    justify-content:space-between;gap:10px;pointer-events:none;
+    padding:10px 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .forest-bar .fb-left{display:flex;flex-wrap:wrap;gap:9px;pointer-events:auto}
+  .forest-bar .btn{min-height:52px;font-size:16.5px;padding:10px 20px}
+  .forest-dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);
+    gap:5px;pointer-events:auto}
+  .forest-dpad button{
+    border:3px solid #2b2118;border-radius:14px;background:rgba(255,250,238,.95);color:#2b2118;
+    font:inherit;font-weight:900;font-size:19px;cursor:pointer;box-shadow:0 4px 0 rgba(43,33,24,.85);
+    touch-action:none;user-select:none;-webkit-user-select:none;padding:0;
+  }
+  .forest-dpad button:active,.forest-dpad button.held{transform:translateY(3px);
+    box-shadow:0 1px 0 rgba(43,33,24,.85);background:#f2b63c}
+  .forest-dpad .dp-up{grid-column:2;grid-row:1}
+  .forest-dpad .dp-left{grid-column:1;grid-row:2}
+  .forest-dpad .dp-down{grid-column:2;grid-row:2}
+  .forest-dpad .dp-right{grid-column:3;grid-row:2}
+  .forest-overlay{
+    position:fixed;inset:0;z-index:45;display:none;align-items:flex-end;justify-content:center;
+    padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:linear-gradient(180deg,rgba(20,60,50,.06) 25%,rgba(20,60,50,.34));
+  }
+  .forest-overlay.open{display:flex}
+  @media (min-width:760px){.forest-overlay{align-items:center}}
+  .forest-card{
+    width:min(640px,100%);max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:rgba(255,250,238,.98);border:3.5px solid #2b2118;border-radius:26px;
+    box-shadow:0 8px 0 rgba(43,33,24,.9),0 26px 54px rgba(10,40,35,.35);
+    padding:6px 20px 18px;position:relative;
+  }
+  .forest-step-tag{display:inline-block;background:#0f7a6a;color:#fff;border:2.5px solid #2b2118;
+    border-radius:999px;padding:3px 14px;font-weight:900;font-size:14.5px;margin-top:12px}
+  .forest-step-tag.quiz{background:#c1272d}
+  .vocab-card{
+    margin-top:12px;border:3.5px solid #2b2118;border-radius:20px;background:#fff;
+    box-shadow:0 5px 0 rgba(43,33,24,.8);padding:16px;text-align:center;
+  }
+  .vocab-pic{display:flex;justify-content:center}
+  .vocab-pic svg{width:min(230px,64vw);height:auto;max-height:190px;display:block}
+  .vocab-pic .vocab-balls{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:300px}
+  .vocab-pic .vocab-balls svg{width:52px;height:52px}
+  .vocab-word{font-size:clamp(32px,7vw,44px);font-weight:900;line-height:1.25;margin-top:6px;
+    overflow-wrap:anywhere}
+  .vocab-zh{font-size:20px;font-weight:900;color:#0f7a6a;margin-top:2px}
+  .vocab-note{font-size:15px;font-weight:700;color:#7a6650;line-height:1.55;margin-top:6px}
+  .forest-q-pic{display:flex;justify-content:center;margin-top:12px}
+  .forest-q-pic svg{width:min(210px,60vw);height:auto;max-height:175px;display:block}
+  .forest-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .forest-opts .opt{flex-direction:column;justify-content:flex-end;text-align:center;
+    padding:10px 6px 12px;min-height:150px;gap:4px}
+  .forest-opts .opt svg{width:82px;height:82px;max-width:100%}
+  .forest-opts .opt .opt-zh{font-size:20px;font-weight:900;line-height:1.25}
+  .forest-opts .opt .opt-num{font-size:44px;font-weight:900;line-height:1.1}
+  .forest-opts .opt .opt-balls{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:96px}
+  .forest-opts .opt .opt-balls svg{width:27px;height:27px}
+  .forest-order-loom{
+    margin-top:14px;border:3.5px solid #6e4a2f;border-radius:18px;background:#f7ecd2;
+    box-shadow:inset 0 0 0 3px #fff6e3,0 5px 0 rgba(43,33,24,.8);padding:14px 12px;
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:74px;align-items:center;
+  }
+  .forest-order-bank{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:14px}
+  .forest-chip{
+    border:3px solid #2b2118;border-radius:14px;background:#fff6e3;color:#2b2118;cursor:pointer;
+    font:inherit;font-weight:900;font-size:20px;padding:10px 16px;min-height:54px;
+    box-shadow:0 4px 0 rgba(43,33,24,.85);
+  }
+  .forest-chip:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(43,33,24,.85)}
+  .forest-chip.used{opacity:.32;pointer-events:none}
+  .forest-chip.placed{background:#159e8c;color:#fff}
+  .forest-chip.slot{background:transparent;border-style:dashed;color:#a68b5f;box-shadow:none;cursor:default}
+  .forest-done-stamps{display:flex;gap:9px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
+  .forest-done-stamps i{width:26px;height:26px;transform:rotate(45deg);border:3px solid #2b2118;
+    border-radius:5px;background:#f2b63c;position:relative}
+  .forest-done-stamps i::after{content:"";position:absolute;inset:5px;background:#fff6e3;border-radius:3px}
+  @media (max-width:640px){
+    .forest-banner{padding:8px 12px 9px;border-radius:17px}
+    .forest-banner .fb-hint{font-size:13px}
+    .forest-stamps i{width:12px;height:12px}
+    .forest-target{width:72px}
+    .forest-target .ft-icon{width:48px;height:48px}
+    .forest-target .ft-icon svg{width:40px;height:40px}
+    .forest-target .ft-label{font-size:12px;padding:1px 8px}
+    .forest-bar{padding-left:10px;padding-right:10px}
+    .forest-bar .btn{min-height:48px;font-size:15px;padding:8px 15px}
+    .forest-dpad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px)}
+    .forest-card{padding:4px 14px 14px;border-radius:22px}
+    .forest-opts{gap:8px}
+    .forest-opts .opt{min-height:132px}
+    .forest-opts .opt svg{width:68px;height:68px}
+    .forest-chip{font-size:18px;padding:9px 13px;min-height:50px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .forest-target.current::before{animation:none}
   }
 </style>
 </head>
@@ -806,6 +1013,7 @@
     </div>
     <div class="controls">
       <button class="btn primary" id="startBtn"><span class="dia"></span>開始闖關</button>
+      <button class="btn teal" id="forestBtn" type="button"><span class="dia"></span>森林闖關</button>
       <button class="btn small" id="nightBtn">夜晚</button>
     </div>
   </div>
@@ -813,12 +1021,46 @@
 
 <div class="locked" id="lockedMsg" role="status"></div>
 
+<!-- homepage forest quest: the hunter / weaver walks on the weaving island,
+     nine find-it missions are spread over the island; finding a target
+     opens its word card first, then one question from that level -->
+<div id="forest" aria-label="森林闖關：獵人或織女在 3D 編織島上走動，鏡頭跟隨，依指令尋找目標">
+  <div class="forest-banner" role="status">
+    <div class="fb-kicker" id="forestKicker">森林闖關</div>
+    <div class="fb-mission" id="forestMission">選一位夥伴</div>
+    <div class="fb-hint" id="forestHint">獵人或織女會在 3D 島上走動，鏡頭跟著他，依 sisil 的指令去找目標。</div>
+    <div class="forest-stamps" id="forestStamps" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+  </div>
+  <div id="forestTargets"></div>
+  <div id="forestGuideArrow" aria-hidden="true"><span class="ga-arrow" id="forestGuideArrowIcon">➤</span><span class="ga-num" id="forestGuideArrowNum"></span></div>
+  <div class="forest-toast" id="forestToast" role="status"></div>
+  <div class="forest-bar">
+    <div class="fb-left">
+      <button class="btn small" id="forestExitBtn" type="button">回封面</button>
+      <button class="btn small gold" id="forestSwapBtn" type="button" hidden>換夥伴</button>
+      <button class="btn small teal" id="forestAutoBtn" type="button" hidden>跟著 sisil 走</button>
+    </div>
+    <div class="forest-dpad" id="forestDpad" hidden aria-label="方向鍵走路">
+      <button class="dp-up" type="button" data-dx="0" data-dy="-1" aria-label="往上走">▲</button>
+      <button class="dp-left" type="button" data-dx="-1" data-dy="0" aria-label="往左走">◀</button>
+      <button class="dp-down" type="button" data-dx="0" data-dy="1" aria-label="往下走">▼</button>
+      <button class="dp-right" type="button" data-dx="1" data-dy="0" aria-label="往右走">▶</button>
+    </div>
+  </div>
+</div>
+
+<div class="forest-overlay" id="forestOverlay" role="dialog" aria-modal="true" aria-label="森林闖關任務">
+  <div class="forest-card" id="forestCard"></div>
+</div>
+
 <div class="teacher-overlay" id="teacherOverlay" role="dialog" aria-modal="true" aria-label="老師後台">
   <div class="lock-card" id="teacherLock">
     <h2 id="teacherLockTitle">👩‍🏫 老師後台</h2>
-    <p id="teacherLockText">請用老師的 Supabase 雲端帳號登入（和初級學習島同一組信箱和密碼）。只有老師帳號能看全部學生記錄，學生無法進入。</p>
-    <input id="teacherLockEmail" type="email" placeholder="老師信箱" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="老師信箱">
-    <input id="teacherLockPw" type="password" placeholder="老師雲端密碼" autocomplete="current-password" aria-label="老師雲端密碼">
+    <p id="teacherLockText">請輸入老師後台密碼（和初級一樣，只輸入密碼、不用信箱）。</p>
+    <input id="teacherLockPw" type="password" placeholder="老師後台密碼" autocomplete="current-password" aria-label="老師後台密碼">
+    <input id="teacherLockPw2" type="password" placeholder="再輸入一次新密碼" autocomplete="new-password" aria-label="再輸入一次新密碼" hidden>
     <div class="teacher-row">
       <button class="acct-btn red" id="teacherUnlockBtn">登入後台</button>
       <button class="acct-btn teal" id="teacherLockPreviewBtn">老師試玩（不記錄）</button>
@@ -841,7 +1083,7 @@
 
     <section class="teacher-sec">
       <h3>☁️ 雲端同步（與初級學習島同一個 Supabase 專案）</h3>
-      <p>學生用<b>姓名＋6 位學習密碼</b>登入（和初級同一組密碼），九關進度會自動上傳雲端，存在學生同一筆記錄的「中級」欄位，不會蓋掉初級成績。老師在自己手機輸入雲端帳號，就能看到全部學生的中級記錄。</p>
+      <p>學生用<b>姓名＋6 位學習密碼</b>登入（和初級同一組密碼），九關進度會自動上傳雲端，存在學生同一筆記錄的「中級」欄位，不會蓋掉初級成績。進後台只輸入後台密碼；要看全部學生的雲端記錄時，再在這一區輸入老師信箱（會記住）和雲端密碼，按「從雲端更新」。</p>
       <div class="teacher-row">
         <input id="teacherCloudEmail" type="email" placeholder="老師信箱（Supabase 帳號）" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="老師信箱">
         <input id="teacherCloudPw" type="password" placeholder="老師雲端密碼（只在這次使用）" autocomplete="current-password" aria-label="老師雲端密碼">
@@ -865,6 +1107,16 @@
         </div>
         <textarea id="teacherSqlBox" readonly aria-label="中級雲端設定程式"></textarea>
       </details>
+    </section>
+
+    <section class="teacher-sec">
+      <h3>🔒 老師後台密碼</h3>
+      <p>進後台只輸入這組密碼、不用信箱，密碼只存在這台裝置。要換密碼在這裡改；如果初級和中級放在同一個網站，兩邊是同一組、會一起換。</p>
+      <div class="teacher-row">
+        <input id="teacherNewPw" type="password" placeholder="新的後台密碼（至少 4 碼）" autocomplete="new-password" aria-label="新的後台密碼">
+        <button class="acct-btn gold" id="teacherChangePwBtn">更換後台密碼</button>
+      </div>
+      <div class="teacher-status" id="teacherPwStatus" role="status"></div>
     </section>
 
     <section class="teacher-sec">
@@ -1820,8 +2072,21 @@
     </div>
 
     <div id="game9Intro">
-      <p class="intro-text">帶著織好的布，跟著 <b>sisil</b> 走回部落。<br>
-      沿路完成 <b>5 個任務站</b>，用前面學過的族語回答；每完成一站，就織上第九排一塊菱形織紋。最後看圖說話，介紹你的學校或我們這一班。</p>
+      <p class="intro-text">選一位夥伴，帶著織好的布，跟著 <b>sisil</b> 沿山林小路走回部落。<br>
+      走到每一座<b>闖關區</b>，用前面學過的族語完成任務；每完成一站，就織上第九排一塊菱形織紋。最後走到學校，看圖說話介紹你的學校或我們這一班。</p>
+      <div class="char-pick" role="radiogroup" aria-label="選擇角色">
+        <button class="char-card" id="pickHunter" type="button" role="radio" aria-checked="false">
+          <span class="char-art" data-char="hunter"></span>
+          <span class="char-name">獵人</span>
+          <span class="char-desc">背著織紋背袋，熟悉山林小路</span>
+        </button>
+        <button class="char-card" id="pickWeaver" type="button" role="radio" aria-checked="false">
+          <span class="char-art" data-char="weaver"></span>
+          <span class="char-name">織女</span>
+          <span class="char-desc">抱著織布與毛線，記得每一道織紋</span>
+        </button>
+      </div>
+      <p class="walk-how">走法：按住 ◀ ▶ 走路，也可以點小路讓夥伴走過去，或按「跟著 sisil 走到下一站」。</p>
       <div class="station-chips" aria-label="任務站">
         <span class="station-chip"><b>1</b> 問候對話</span>
         <span class="station-chip"><b>2</b> 數字數量</span>
@@ -1831,11 +2096,23 @@
         <span class="station-chip"><b>最後</b> 看圖說話</span>
       </div>
       <div class="game-actions">
-        <button class="btn primary" id="play9Btn"><span class="dia"></span><span id="play9Label">開始冒險</span></button>
+        <button class="btn primary" id="play9Btn" disabled><span class="dia"></span><span id="play9Label">先選一位夥伴</span></button>
       </div>
     </div>
 
     <div id="game9Play" hidden>
+      <div class="walk-scene" id="walkScene">
+        <svg id="walkSvg" viewBox="0 0 640 360" role="img" aria-label="山林小路，夥伴沿路走到闖關區，sisil 靈鳥在前方引路"></svg>
+        <div class="walk-banner" id="walkBanner" hidden></div>
+      </div>
+      <div id="walkBar">
+        <div class="walk-controls">
+          <button class="walk-btn" id="walkLeft" type="button" aria-label="按住往左走">◀</button>
+          <div class="walk-status" id="walkStatus" aria-live="polite"></div>
+          <button class="walk-btn" id="walkRight" type="button" aria-label="按住往右走">▶</button>
+        </div>
+        <button class="btn small teal walk-auto" id="walkAutoBtn" type="button">跟著 sisil 走到下一站</button>
+      </div>
       <div class="route" id="route9" aria-label="回部落的路線">
         <div class="route-stop"><span class="node">1</span>問候</div>
         <div class="route-stop"><span class="node">2</span>數量</div>
@@ -1875,7 +2152,7 @@
         <div id="options9"></div>
         <div class="feedback" id="feedback9" aria-live="polite"></div>
         <div class="game-actions">
-          <button class="btn primary" id="next9Btn" hidden>往下一站</button>
+          <button class="btn primary" id="next9Btn" hidden>繼續往前走</button>
         </div>
       </div>
 
@@ -2568,6 +2845,11 @@ var MIDDLE_SQL="-- 太魯閣族語中級編織旅程：雲端設定（在 Supaba
 var LS_RECORDS='truku_middle_records_v1';
 var LS_LAST_NAME='truku_middle_last_name_v1';
 var LS_TEACHER_EMAIL='truku_island_supabase_teacher_email_v1';
+/* Teacher backend gate password, same storage key as the beginner island:
+   entering the backend is password-only (no email), first visit sets it.
+   On the same website origin both games share the one password. The cloud
+   email + password are only asked inside the backend to fetch all records. */
+var LS_TEACHER_PIN='truku_island_teacher_pin_v1';
 var WEAK_PINS=['000000','111111','222222','333333','444444','555555','666666','777777','888888','999999','123456','654321','012345','543210'];
 var acct={mode:'none',name:'',pin:'',record:null,cloudReady:false,cloudSupported:null,
   lastSync:'',prevLv:[0,0,0,0,0,0,0,0,0],restoring:false,saveTimer:0,loginBusy:false};
@@ -2640,31 +2922,91 @@ function saveLocalRecord(){
 }
 function isValidPin(pin){return /^\d{6}$/.test(String(pin||''))&&WEAK_PINS.indexOf(String(pin))<0;}
 
-/* ----- Supabase REST (no SDK, works in the exported single file) ----- */
+/* ----- Supabase REST (no SDK, works in the exported single file) -----
+   Same connection handling as the beginner learning island, which is
+   known to work: 20s per attempt (a cold Supabase project can take
+   well over the old 12s limit to answer, and aborting early surfaced
+   as a raw "Failed to fetch" on the teacher login), explicit CORS
+   mode without cookies, an XMLHttpRequest fallback when fetch fails,
+   and up to 3 attempts before giving up. */
 function sbWait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+/* Record whether the browser blocked a Supabase request with CSP, so a
+   failure can say "this viewing environment blocked it" instead of
+   always blaming the network or the password. */
+var lastSupabaseCspBlock='';
+try{
+  document.addEventListener('securitypolicyviolation',function(e){
+    if(/supabase\.co/i.test(String(e.blockedURI||''))){
+      lastSupabaseCspBlock=String(e.effectiveDirective||e.violatedDirective||'connect-src');
+    }
+  });
+}catch(e){}
+function sbXhr(path,opts,headers){
+  return new Promise(function(resolve,reject){
+    var xhr=new XMLHttpRequest();
+    xhr.open(opts.method||'GET',SUPABASE_URL+path,true);
+    xhr.timeout=20000;
+    Object.keys(headers).forEach(function(k){
+      try{xhr.setRequestHeader(k,headers[k]);}catch(e){}
+    });
+    xhr.onload=function(){
+      var data=null;var text=xhr.responseText||'';
+      if(text){try{data=JSON.parse(text);}catch(e){data=text;}}
+      resolve({status:xhr.status,ok:xhr.status>=200&&xhr.status<300,data:data});
+    };
+    xhr.onerror=function(){reject(new Error('XMLHttpRequest network error'));};
+    xhr.ontimeout=function(){reject(new Error('XMLHttpRequest timeout'));};
+    xhr.send(opts.body||null);
+  });
+}
+function sbBusy(status){return status===502||status===503||status===504;}
 async function sbFetch(path,opts,token){
   opts=opts||{};
+  var headers={'apikey':SUPABASE_KEY};
+  if(token)headers['Authorization']='Bearer '+token;
+  if(opts.headers)for(var k in opts.headers)headers[k]=opts.headers[k];
+  lastSupabaseCspBlock='';
   var lastErr=null;
   for(var attempt=0;attempt<3;attempt++){
-    if(attempt>0)await sbWait(attempt*1800);
+    if(attempt>0)await sbWait(attempt*2000);
+    var ctrl=window.AbortController?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},20000):0;
     try{
-      var headers={'apikey':SUPABASE_KEY};
-      if(token)headers['Authorization']='Bearer '+token;
-      if(opts.headers)for(var k in opts.headers)headers[k]=opts.headers[k];
-      var ctrl=window.AbortController?new AbortController():null;
-      var timer=ctrl?setTimeout(function(){ctrl.abort();},12000):0;
-      var res;
-      try{
-        res=await fetch(SUPABASE_URL+path,{method:opts.method||'GET',headers:headers,
-          body:opts.body,keepalive:!!opts.keepalive,signal:ctrl?ctrl.signal:undefined});
-      }finally{if(timer)clearTimeout(timer);}
+      /* Explicit cross-origin mode, no cookies: avoids sandbox iframe /
+         third-party cookie blocking turning into "Failed to fetch". */
+      var res=await fetch(SUPABASE_URL+path,{method:opts.method||'GET',headers:headers,
+        body:opts.body,keepalive:!!opts.keepalive,mode:'cors',credentials:'omit',
+        cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+      if(timer)clearTimeout(timer);
       var data=null;var text=await res.text();
       if(text){try{data=JSON.parse(text);}catch(e){data=text;}}
-      if(res.status>=500&&attempt<2){lastErr=new Error('Supabase 忙碌中（'+res.status+'）');continue;}
+      if(sbBusy(res.status)&&attempt<2){
+        lastErr=new Error('Supabase 伺服器忙碌中（狀態 '+res.status+'）');continue;
+      }
       return {ok:res.ok,status:res.status,data:data};
-    }catch(e){lastErr=e;}
+    }catch(e){
+      if(timer)clearTimeout(timer);
+      lastErr=e;
+      /* fetch failed: retry the same request over XMLHttpRequest
+         before deciding the cloud is unreachable. */
+      try{
+        var xhrResult=await sbXhr(path,opts,headers);
+        if(sbBusy(xhrResult.status)&&attempt<2){
+          lastErr=new Error('Supabase 伺服器忙碌中（狀態 '+xhrResult.status+'）');continue;
+        }
+        return xhrResult;
+      }catch(xhrErr){lastErr=xhrErr;}
+    }
   }
-  throw lastErr||new Error('連不上 Supabase');
+  /* Never surface the raw browser message ("Failed to fetch"): say
+     what actually happened and what to do next. */
+  if(lastSupabaseCspBlock){
+    throw new Error('這個開啟環境擋住了連到 Supabase 的請求（CSP '+lastSupabaseCspBlock+
+      '），不是密碼錯誤，專案也不用 Resume project。請改用匯出的 index.html（上傳 GitHub 後的網址）'+
+      '開啟中級編織旅程，再進老師後台登入；學生端用那個網址就能正常上傳記錄。');
+  }
+  throw new Error('雲端連不上（已自動重試 3 次），請檢查網路，等一分鐘再試一次。'+
+    '專案在 Supabase 顯示 Healthy 就不用按 Resume project。');
 }
 async function checkMiddleCloud(){
   try{
@@ -2768,7 +3110,7 @@ var PLAY_BTNS={playBtn:0,againBtn:0,play2Btn:1,again2Btn:1,play3Btn:2,again3Btn:
 document.addEventListener('click',function(e){
   var btn=e.target&&e.target.closest?e.target.closest('button'):null;
   if(!btn)return;
-  if(acct.mode==='none'&&(btn.id==='startBtn'||btn.classList.contains('level'))){
+  if(acct.mode==='none'&&(btn.id==='startBtn'||btn.id==='forestBtn'||btn.classList.contains('level'))){
     e.preventDefault();e.stopPropagation();
     showLocked('先輸入姓名和 6 位學習密碼登入，再開始闖關 🧵');
     acctBar.classList.remove('shake');void acctBar.offsetWidth;acctBar.classList.add('shake');
@@ -2936,8 +3278,8 @@ promptInput.addEventListener('keydown',function(e){
 var teacherOverlay=document.getElementById('teacherOverlay');
 var teacherLock=document.getElementById('teacherLock');
 var teacherMain=document.getElementById('teacherMain');
-var teacherLockEmail=document.getElementById('teacherLockEmail');
 var teacherLockPw=document.getElementById('teacherLockPw');
+var teacherLockPw2=document.getElementById('teacherLockPw2');
 var teacherLockTitle=document.getElementById('teacherLockTitle');
 var teacherLockText=document.getElementById('teacherLockText');
 var teacherLockStatus=document.getElementById('teacherLockStatus');
@@ -2949,45 +3291,93 @@ var teacherStudentList=document.getElementById('teacherStudentList');
 var teacherListNote=document.getElementById('teacherListNote');
 var teacherSqlBox=document.getElementById('teacherSqlBox');
 
+var teacherPinCache='';
+function loadTeacherPin(){
+  if(teacherPinCache)return teacherPinCache;
+  try{teacherPinCache=String(localStorage.getItem(LS_TEACHER_PIN)||'');}catch(e){}
+  return teacherPinCache;
+}
+function saveTeacherPin(pin){
+  teacherPinCache=pin;
+  try{localStorage.setItem(LS_TEACHER_PIN,pin);}catch(e){}
+}
+function refreshTeacherLock(){
+  var setting=!loadTeacherPin();
+  teacherLockTitle.textContent=setting?'👩‍🏫 設定老師後台密碼':'👩‍🏫 老師後台';
+  teacherLockText.textContent=setting
+    ?'第一次使用中級老師後台，請先設定一組密碼（至少 4 碼）。可以設和初級同一組，之後進後台只輸入密碼、不用信箱。密碼只存在這台裝置，請記好。'
+    :'請輸入老師後台密碼（和初級一樣，只輸入密碼、不用信箱）。';
+  teacherLockPw.placeholder=setting?'設定後台密碼（至少 4 碼）':'老師後台密碼';
+  teacherLockPw.setAttribute('autocomplete',setting?'new-password':'current-password');
+  teacherLockPw2.hidden=!setting;
+  teacherUnlockBtn.textContent=setting?'設定密碼並進入':'登入後台';
+}
+function enterTeacherBackend(){
+  teacherUnlocked=true;
+  teacherLockPw.value='';teacherLockPw2.value='';
+  teacherLock.hidden=true;teacherMain.hidden=false;
+  renderTeacherList();
+  if(teacherToken){
+    fetchCloudRecords();
+  }else if(!teacherCloudStatus.textContent){
+    teacherCloudStatus.textContent='☁️ 要看全部學生的雲端記錄，請在上面輸入老師信箱（會記住）和雲端密碼，再按「從雲端更新學生記錄」。';
+  }
+}
 function openTeacher(){
   teacherOverlay.classList.add('open');
   teacherLockStatus.textContent='';
-  teacherLockPw.value='';
+  teacherLockPw.value='';teacherLockPw2.value='';
   if(teacherUnlocked){
     teacherLock.hidden=true;teacherMain.hidden=false;renderTeacherList();
   }else{
     teacherLock.hidden=false;teacherMain.hidden=true;
-    if(!teacherLockEmail.value&&teacherCloudEmail.value)teacherLockEmail.value=teacherCloudEmail.value;
-    setTimeout(function(){(teacherLockEmail.value?teacherLockPw:teacherLockEmail).focus();},30);
+    refreshTeacherLock();
+    setTimeout(function(){teacherLockPw.focus();},30);
   }
 }
 function closeTeacher(){teacherOverlay.classList.remove('open');}
-async function unlockTeacher(){
-  var email=String(teacherLockEmail.value||'').trim().toLowerCase();
-  var pw=String(teacherLockPw.value||'');
-  if(!email||!pw){teacherLockStatus.textContent='請輸入老師信箱和雲端密碼。';return;}
-  teacherUnlockBtn.disabled=true;teacherUnlockBtn.textContent='登入中…';
-  teacherLockStatus.textContent='☁️ 連線雲端確認老師帳號…';
-  try{
-    teacherCloudEmail.value=email;
-    await signInTeacher(email,pw);
-    teacherUnlocked=true;
-    teacherLockPw.value='';
-    teacherLock.hidden=true;teacherMain.hidden=false;
-    renderTeacherList();
-    fetchCloudRecords();
-  }catch(err){
-    teacherLockStatus.textContent='🔒 '+(err&&err.message?err.message:'登入失敗，請檢查信箱和密碼。');
-  }finally{
-    teacherUnlockBtn.disabled=false;teacherUnlockBtn.textContent='登入後台';
+function lockShake(){
+  teacherLock.classList.remove('shake');
+  void teacherLock.offsetWidth;
+  teacherLock.classList.add('shake');
+}
+function unlockTeacher(){
+  var pw=String(teacherLockPw.value||'').trim();
+  var saved=loadTeacherPin();
+  if(!saved){
+    if(pw.length<4){
+      teacherLockStatus.textContent='🔒 密碼至少要 4 碼，請重新設定。';
+      lockShake();teacherLockPw.focus();return;
+    }
+    if(pw!==String(teacherLockPw2.value||'').trim()){
+      teacherLockStatus.textContent='🔒 兩次輸入的密碼不一樣，請再輸入一次。';
+      lockShake();teacherLockPw2.select();teacherLockPw2.focus();return;
+    }
+    saveTeacherPin(pw);
+    enterTeacherBackend();
+    return;
   }
+  if(pw!==saved){
+    teacherLockStatus.textContent='🔒 密碼錯誤，無法進入老師後台。';
+    lockShake();teacherLockPw.select();teacherLockPw.focus();return;
+  }
+  enterTeacherBackend();
 }
 document.getElementById('teacherEntryBtn').addEventListener('click',openTeacher);
 document.getElementById('teacherLockCloseBtn').addEventListener('click',closeTeacher);
 document.getElementById('teacherCloseBtn').addEventListener('click',closeTeacher);
 teacherUnlockBtn.addEventListener('click',unlockTeacher);
-[teacherLockEmail,teacherLockPw].forEach(function(el){
+[teacherLockPw,teacherLockPw2].forEach(function(el){
   el.addEventListener('keydown',function(e){if(e.key==='Enter')unlockTeacher();});
+});
+document.getElementById('teacherChangePwBtn').addEventListener('click',function(){
+  var input=document.getElementById('teacherNewPw');
+  var status=document.getElementById('teacherPwStatus');
+  var pw=String(input.value||'').trim();
+  if(pw.length<4){status.textContent='🔒 新密碼至少要 4 碼。';input.focus();return;}
+  saveTeacherPin(pw);
+  input.value='';
+  status.textContent='✅ 已更新老師後台密碼，之後進後台輸入新密碼就好。';
 });
 document.getElementById('teacherPreviewBtn').addEventListener('click',startTeacherPreview);
 document.getElementById('teacherLockPreviewBtn').addEventListener('click',startTeacherPreview);
@@ -3045,7 +3435,7 @@ teacherStudentList.addEventListener('click',async function(e){
   var resetName=btn.getAttribute('data-reset-pin');
   var deleteName=btn.getAttribute('data-delete-local');
   if(resetName){
-    var pin=await showPrompt('幫「'+resetName+'」重設學習密碼：請輸入新的 6 位數字（不要用生日或 123456），重設後把新密碼告訴學生。初級和中級是同一組密碼，會一起換。\n老師已登入雲端，按確定就會重設。',
+    var pin=await showPrompt('幫「'+resetName+'」重設學習密碼：請輸入新的 6 位數字（不要用生日或 123456），重設後把新密碼告訴學生。初級和中級是同一組密碼，會一起換。\n（需要先在上面「雲端同步」區輸入老師信箱和雲端密碼）',
       {input:true,inputMode:'numeric',placeholder:'新的 6 位學習密碼'});
     if(pin===null)return;
     pin=String(pin).trim();
@@ -3078,16 +3468,22 @@ teacherStudentList.addEventListener('click',async function(e){
 
 /* ----- teacher cloud ----- */
 async function signInTeacher(email,pw){
-  if(!email||!pw)throw new Error('請先輸入老師信箱和雲端密碼。');
+  if(!email||!pw)throw new Error('請先在上面「雲端同步」區輸入老師信箱和雲端密碼。');
   var r=await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({email:email,password:pw})});
   if(!r.ok||!r.data||!r.data.access_token){
+    if(r.status>=500||r.status===429){
+      throw new Error('Supabase 專案正在喚醒或忙碌中（狀態 '+r.status+'，已自動重試）：等一分鐘再登入一次。');
+    }
     throw new Error('老師信箱或雲端密碼不正確，請確認是初級學習島用的那組 Supabase 老師帳號。');
   }
   var token=r.data.access_token;
   var v=await sbFetch('/rest/v1/rpc/is_learning_island_teacher',{method:'POST',
     headers:{'Content-Type':'application/json'},body:'{}'},token);
+  if(!v.ok&&v.status>=500){
+    throw new Error('Supabase 專案正在喚醒或忙碌中（狀態 '+v.status+'，已自動重試）：等一分鐘再登入一次。');
+  }
   if(!v.ok||v.data!==true){
     throw new Error('這個信箱不是雲端設定裡的老師信箱，看不到全部名單。請確認和初級學習島設定的是同一個信箱。');
   }
@@ -3186,7 +3582,7 @@ try{
   var lastName=localStorage.getItem(LS_LAST_NAME);
   if(lastName)acctNameEl.value=lastName;
   var savedEmail=localStorage.getItem(LS_TEACHER_EMAIL);
-  if(savedEmail){teacherCloudEmail.value=savedEmail;teacherLockEmail.value=savedEmail;}
+  if(savedEmail){teacherCloudEmail.value=savedEmail;}
 }catch(e){}
 teacherSqlBox.value=MIDDLE_SQL;
 updateAcctBar();
@@ -5944,6 +6340,469 @@ var q9Index=0,answered9=false,heard9=false,speakingDone9=false;
 var recorded9=false,micFail9=false,warned9=false;
 var recorder9=null,recStream9=null,recChunks9=[],recUrl9=null,recTimer9=0,recSecs9=0;
 var ownAudio9=new Audio();
+
+/* ---------- level 9 RPG: hunter / weaver walks the mountain path ----------
+   The student picks 獵人 or 織女, then walks a side-scrolling forest
+   path (hold ◀ ▶, tap the path, arrow keys, or follow sisil). Walking
+   into a station zone triggers that station's question below the scene;
+   answering correctly sends the hero walking on to the next zone, and
+   the last zone is the school picture-talk. Clothing uses the game's
+   red/black/white woven diamond motif; no face tattooing is drawn, as
+   紋面 is an identity symbol, not decoration. The rainbow bridge stays
+   the quiet closing image on the done screen, never a reward. */
+var walkSvgEl=document.getElementById('walkSvg');
+var walkSceneEl=document.getElementById('walkScene');
+var walkBarEl=document.getElementById('walkBar');
+var walkStatusEl=document.getElementById('walkStatus');
+var walkBannerEl=document.getElementById('walkBanner');
+var STATIONS9=[
+  {x:560,label:'1',name:'問候',place:'部落入口'},
+  {x:1120,label:'2',name:'數量',place:'溪邊'},
+  {x:1680,label:'3',name:'家人',place:'家屋'},
+  {x:2240,label:'4',name:'位置',place:'山徑路標'},
+  {x:2800,label:'5',name:'動物',place:'大樹下'},
+  {x:3360,label:'說',name:'說話',place:'學校'}
+];
+var WORLD9=3800,GROUND9=302;
+var heroKind9=null,heroX9=120,heroFace9=1,heroPhase9=0,heroSwing9=0;
+var walkDir9=0,walkTargetX9=null,phase9='intro',target9=0;
+var cam9=0,walkRaf9=0,walkLast9=0,bannerTimer9=0,hopStart9=0,statusDir9=0;
+var heroG9=null,legB9=null,legF9=null,armB9=null,armF9=null;
+var farG9=null,midG9=null,sisilG9=null,sisilWing9=null,ringEls9=[],signEls9=[];
+
+function heroName9(){return heroKind9==='weaver'?'織女':'獵人';}
+function diamond9(cx,cy,r,fill){
+  return '<rect x="'+(cx-r)+'" y="'+(cy-r)+'" width="'+(r*2)+'" height="'+(r*2)+
+    '" rx="1.5" transform="rotate(45 '+cx+' '+cy+')" fill="'+fill+'"/>';
+}
+function charMarkup9(kind){
+  var ink='#2b2118',skin=kind==='weaver'?'#f2c49b':'#eebd8f',skinB=kind==='weaver'?'#e3ac7d':'#d9a06e';
+  var s='';
+  if(kind==='weaver'){
+    s+='<path d="M-18 -124 Q-27 -72 -17 -44 L17 -44 Q27 -72 18 -124 Q0 -140 -18 -124Z" fill="'+ink+'"/>';
+  }else{
+    /* bow carried on the back, never aimed */
+    s+='<path d="M-25 -120 Q-42 -80 -25 -40" fill="none" stroke="#6e4a2f" stroke-width="5" stroke-linecap="round"/>'+
+       '<path d="M-25 -120 L-25 -40" stroke="#e9dcc0" stroke-width="2"/>';
+  }
+  /* back arm + back leg (slightly darker, behind the body) */
+  s+='<g class="arm-b" transform="translate(-19 -94)"><path d="M0 0 L-5 34" stroke="'+skinB+'" stroke-width="11" stroke-linecap="round"/>'+
+     '<path d="M0 0 L-2 15" stroke="'+(kind==='weaver'?'#c1272d':'#fff6e3')+'" stroke-width="13" stroke-linecap="round"/>'+
+     '<circle cx="-5" cy="36" r="5.5" fill="'+skinB+'"/></g>';
+  if(kind==='weaver'){
+    s+='<g class="leg-b" transform="translate(-7 -54)"><rect x="-5" y="0" width="10" height="46" rx="5" fill="'+skinB+'"/>'+
+       '<ellipse cx="3" cy="50" rx="9" ry="4.5" fill="'+ink+'"/></g>';
+    s+='<g class="leg-f" transform="translate(8 -54)"><rect x="-5" y="0" width="10" height="46" rx="5" fill="'+skin+'"/>'+
+       '<ellipse cx="3" cy="50" rx="9" ry="4.5" fill="'+ink+'"/></g>';
+    /* long woven skirt with diamond hem */
+    s+='<path d="M-20 -64 L20 -64 L28 -22 L-28 -22Z" fill="#7a1f2b" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/>'+
+       '<path d="M-26 -32 L26 -32 L28 -22 L-28 -22Z" fill="#2b2118"/>'+
+       diamond9(-15,-44,4.5,'#fff6e3')+diamond9(0,-44,4.5,'#f2b63c')+diamond9(15,-44,4.5,'#fff6e3');
+  }else{
+    s+='<g class="leg-b" transform="translate(-7 -54)"><rect x="-6" y="0" width="12" height="20" rx="5" fill="#3d3436"/>'+
+       '<rect x="-5" y="17" width="10" height="31" rx="5" fill="'+skinB+'"/>'+
+       '<rect x="-6" y="35" width="12" height="7" fill="#c1272d"/>'+
+       '<ellipse cx="3" cy="50" rx="9" ry="4.5" fill="'+ink+'"/></g>';
+    s+='<g class="leg-f" transform="translate(8 -54)"><rect x="-6" y="0" width="12" height="20" rx="5" fill="#4c3a28"/>'+
+       '<rect x="-5" y="17" width="10" height="31" rx="5" fill="'+skin+'"/>'+
+       '<rect x="-6" y="35" width="12" height="7" fill="#c1272d"/>'+
+       '<ellipse cx="3" cy="50" rx="9" ry="4.5" fill="'+ink+'"/></g>';
+    /* woven bag at the hip */
+    s+='<g transform="translate(-28 -48) rotate(5)"><rect x="-15" y="-17" width="30" height="36" rx="5" fill="#c1272d" stroke="'+ink+'" stroke-width="3"/>'+
+       '<path d="M-15 -6 L15 -6" stroke="'+ink+'" stroke-width="3"/>'+diamond9(0,7,6,'#fff6e3')+diamond9(0,7,2.8,'#2b2118')+'</g>';
+  }
+  /* torso: white ramie top, red/black woven trim, diamond row */
+  s+='<rect x="-21" y="-102" width="42" height="44" rx="11" fill="#fff6e3" stroke="'+ink+'" stroke-width="3"/>'+
+     '<path d="M-21 -102 L21 -102 L21 -88 L-21 -88Z" fill="#c1272d"/>'+
+     '<path d="M-21 -88 L21 -88" stroke="'+ink+'" stroke-width="3"/>'+
+     diamond9(-11,-73,4.5,'#c1272d')+diamond9(0,-73,4.5,'#2b2118')+diamond9(11,-73,4.5,'#c1272d')+
+     '<rect x="-21" y="-64" width="42" height="8" fill="#2b2118"/>';
+  if(kind!=='weaver'){
+    s+='<path d="M-17 -100 L14 -62" stroke="#7a1f2b" stroke-width="7" stroke-linecap="round"/>';
+  }
+  /* front arm */
+  s+='<g class="arm-f" transform="translate(19 -94)"><path d="M0 0 L5 34" stroke="'+skin+'" stroke-width="11" stroke-linecap="round"/>'+
+     '<path d="M0 0 L2 15" stroke="'+(kind==='weaver'?'#c1272d':'#fff6e3')+'" stroke-width="13" stroke-linecap="round"/>'+
+     '<circle cx="5" cy="36" r="5.5" fill="'+skin+'"/></g>';
+  if(kind==='weaver'){
+    /* woven cloth draped over the front arm, yarn ball in the other hand */
+    s+='<g transform="translate(27 -76) rotate(4)"><rect x="-13" y="0" width="26" height="46" rx="3" fill="#fff6e3" stroke="'+ink+'" stroke-width="3"/>'+
+       '<rect x="-13" y="0" width="26" height="9" fill="#c1272d"/>'+
+       diamond9(0,20,5,'#c1272d')+diamond9(0,34,5,'#159e8c')+'</g>'+
+       '<circle cx="24" cy="-58" r="6" fill="'+skin+'"/>'+
+       '<circle cx="-27" cy="-56" r="10" fill="#d94f70" stroke="'+ink+'" stroke-width="2.5"/>'+
+       '<path d="M-34 -62 Q-27 -56 -20 -62 M-35 -55 Q-27 -50 -19 -55" fill="none" stroke="#94304d" stroke-width="2.2"/>'+
+       '<path d="M-20 -50 Q-4 -38 12 -46" fill="none" stroke="#d94f70" stroke-width="2.2"/>';
+  }
+  /* head */
+  s+='<circle cx="0" cy="-116" r="17" fill="'+skin+'" stroke="'+ink+'" stroke-width="2.5"/>';
+  if(kind==='weaver'){
+    s+='<path d="M-17 -118 Q-16 -136 0 -136 Q16 -136 17 -118 Q9 -127 0 -127 Q-9 -127 -17 -118Z" fill="'+ink+'"/>'+
+       '<rect x="-17" y="-133" width="34" height="9" rx="4.5" fill="#2b2118"/>'+diamond9(0,-128.5,3.6,'#d94f70');
+  }else{
+    s+='<path d="M-17 -120 Q-14 -136 2 -135 Q16 -134 17 -120 Q8 -128 -2 -127 Q-12 -126 -17 -120Z" fill="'+ink+'"/>'+
+       '<rect x="-18" y="-131" width="36" height="10" rx="5" fill="#c1272d" stroke="'+ink+'" stroke-width="2"/>'+
+       diamond9(0,-126,3.8,'#fff6e3')+
+       '<path d="M-18 -124 Q-26 -112 -22 -100" fill="none" stroke="#c1272d" stroke-width="5" stroke-linecap="round"/>';
+  }
+  s+='<circle cx="-6" cy="-114" r="2.2" fill="'+ink+'"/><circle cx="6" cy="-114" r="2.2" fill="'+ink+'"/>'+
+     '<path d="M-5 -106 Q0 -101 5 -106" fill="none" stroke="'+ink+'" stroke-width="2.4" stroke-linecap="round"/>'+
+     '<circle cx="-11" cy="-108" r="3.4" fill="#e9762b" opacity=".45"/><circle cx="11" cy="-108" r="3.4" fill="#e9762b" opacity=".45"/>';
+  return s;
+}
+function nestedPerson9(kind,x,y,w,h){
+  return personSVG(kind).replace('<svg ','<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" ');
+}
+function house9(x,y,w,h,roof){
+  return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#fff6e3" stroke="#2b2118" stroke-width="3.5"/>'+
+    '<path d="M'+(x-12)+' '+(y+3)+' L'+(x+w/2)+' '+(y-h*.62)+' L'+(x+w+12)+' '+(y+3)+' Z" fill="'+roof+'" stroke="#2b2118" stroke-width="3.5" stroke-linejoin="round"/>'+
+    '<rect x="'+(x+w/2-11)+'" y="'+(y+h-42)+'" width="22" height="42" fill="#4c3018"/>'+
+    '<rect x="'+(x+12)+'" y="'+(y+16)+'" width="24" height="24" fill="#9fd8e8" stroke="#2b2118" stroke-width="3"/>'+
+    '<rect x="'+(x+w-36)+'" y="'+(y+16)+'" width="24" height="24" fill="#9fd8e8" stroke="#2b2118" stroke-width="3"/></g>';
+}
+function pine9(x,base,h,color){
+  return '<g><rect x="'+(x-4)+'" y="'+(base-16)+'" width="8" height="18" fill="#6b4429"/>'+
+    '<path d="M'+x+' '+(base-h)+' L'+(x+h*.34)+' '+(base-12)+' L'+(x-h*.34)+' '+(base-12)+' Z" fill="'+color+'"/>'+
+    '<path d="M'+x+' '+(base-h*.78)+' L'+(x+h*.4)+' '+(base-4)+' L'+(x-h*.4)+' '+(base-4)+' Z" fill="'+color+'" opacity=".85"/></g>';
+}
+function landmark9(i,x){
+  var s='';
+  if(i===0){ /* 部落入口: gate posts, elder waiting, house behind */
+    s+=house9(x+150,216,120,86,'#6e4a2f');
+    s+='<rect x="'+(x+52)+'" y="196" width="11" height="106" fill="#54331b"/>'+
+       '<rect x="'+(x+128)+'" y="196" width="11" height="106" fill="#54331b"/>'+
+       '<rect x="'+(x+40)+'" y="184" width="112" height="15" rx="4" fill="#6e4a2f" stroke="#2b2118" stroke-width="3"/>'+
+       diamond9(x+96,191.5,5,'#c1272d');
+    s+=nestedPerson9('baki',x+66,GROUND9-96,74,96);
+  }else if(i===1){ /* 溪邊 */
+    s+='<ellipse cx="'+(x+105)+'" cy="290" rx="118" ry="27" fill="#37a8b8"/>'+
+       '<ellipse cx="'+(x+80)+'" cy="284" rx="62" ry="13" fill="#7fd4de" opacity=".8"/>'+
+       '<path d="M'+(x+30)+' 292 q16 -7 32 0 M'+(x+120)+' 298 q16 -7 32 0" fill="none" stroke="#dff6f8" stroke-width="4" stroke-linecap="round"/>';
+    [18,52,150,186].forEach(function(dx,j){
+      s+='<ellipse cx="'+(x+dx)+'" cy="'+(300-(j%2)*8)+'" rx="'+(17+j*3)+'" ry="11" fill="#9aa5a0" stroke="#2b2118" stroke-width="2.5"/>';
+    });
+    [0,1,2,3].forEach(function(j){
+      var rx=x+196+j*13;
+      s+='<path d="M'+rx+' 300 Q'+(rx-5)+' 262 '+(rx+3)+' 240" fill="none" stroke="#2c9159" stroke-width="5" stroke-linecap="round"/>'+
+         '<ellipse cx="'+(rx+3)+'" cy="236" rx="6" ry="13" fill="#e9a820"/>';
+    });
+  }else if(i===2){ /* 家屋 with family */
+    s+=house9(x+58,206,150,96,'#54331b');
+    s+=nestedPerson9('bubu',x+30,GROUND9-92,71,92);
+    s+=nestedPerson9('laqi',x+196,GROUND9-66,51,66);
+  }else if(i===3){ /* 山徑路標 */
+    s+='<path d="M'+(x+96)+' 302 L'+(x+176)+' 168 L'+(x+256)+' 302Z" fill="#7fa8a0"/>'+
+       '<path d="M'+(x+150)+' 212 L'+(x+176)+' 168 L'+(x+202)+' 212 L'+(x+188)+' 200 L'+(x+176)+' 212 L'+(x+164)+' 200Z" fill="#f7f3e8"/>';
+    s+='<rect x="'+(x+58)+'" y="206" width="10" height="96" fill="#54331b"/>'+
+       '<path d="M'+(x+40)+' 214 L'+(x+118)+' 214 L'+(x+132)+' 227 L'+(x+118)+' 240 L'+(x+40)+' 240Z" fill="#fff6e3" stroke="#2b2118" stroke-width="3" stroke-linejoin="round"/>'+
+       '<path d="M'+(x+118)+' 252 L'+(x+44)+' 252 L'+(x+32)+' 264 L'+(x+44)+' 276 L'+(x+118)+' 276Z" fill="#e9dcc0" stroke="#2b2118" stroke-width="3" stroke-linejoin="round"/>'+
+       diamond9(x+66,227,5,'#c1272d')+diamond9(x+92,264,5,'#159e8c');
+    [14,210,244].forEach(function(dx,j){
+      s+='<ellipse cx="'+(x+dx)+'" cy="298" rx="'+(16+j*4)+'" ry="11" fill="#9aa5a0" stroke="#2b2118" stroke-width="2.5"/>';
+    });
+  }else if(i===4){ /* 大樹下 with a dog */
+    s+='<path d="M'+(x+104)+' 302 Q'+(x+96)+' 238 '+(x+104)+' 196 L'+(x+122)+' 196 Q'+(x+128)+' 244 '+(x+134)+' 302Z" fill="#6b4429"/>'+
+       '<circle cx="'+(x+72)+'" cy="176" r="46" fill="#2c9159"/><circle cx="'+(x+150)+'" cy="168" r="52" fill="#359e63"/>'+
+       '<circle cx="'+(x+112)+'" cy="132" r="48" fill="#2c9159"/>'+
+       '<circle cx="'+(x+88)+'" cy="150" r="7" fill="#e9762b"/><circle cx="'+(x+140)+'" cy="188" r="7" fill="#e9762b"/><circle cx="'+(x+118)+'" cy="118" r="7" fill="#f2b63c"/>';
+    s+='<g transform="translate('+(x+18)+' 302)"><path d="M34 -34 Q52 -46 48 -62" fill="none" stroke="#b97e3e" stroke-width="7" stroke-linecap="round"/>'+
+       '<rect x="-16" y="-24" width="9" height="24" rx="4" fill="#c98d4b"/><rect x="20" y="-24" width="9" height="24" rx="4" fill="#c98d4b"/>'+
+       '<ellipse cx="6" cy="-34" rx="36" ry="21" fill="#d9a05b" stroke="#2b2118" stroke-width="3"/>'+
+       '<circle cx="-34" cy="-52" r="19" fill="#d9a05b" stroke="#2b2118" stroke-width="3"/>'+
+       '<ellipse cx="-24" cy="-64" rx="7" ry="15" transform="rotate(22 -24 -64)" fill="#8a5a2b"/>'+
+       '<ellipse cx="-48" cy="-44" rx="12" ry="8" fill="#f3e5c8"/>'+
+       '<circle cx="-57" cy="-47" r="4" fill="#2b2118"/><circle cx="-36" cy="-56" r="3" fill="#2b2118"/></g>';
+  }else{ /* 學校 */
+    s+='<rect x="'+(x+46)+'" y="196" width="196" height="106" fill="#fff6e3" stroke="#2b2118" stroke-width="4"/>'+
+       '<path d="M'+(x+28)+' 200 L'+(x+144)+' 138 L'+(x+260)+' 200Z" fill="#c1272d" stroke="#2b2118" stroke-width="4" stroke-linejoin="round"/>'+
+       '<rect x="'+(x+141)+'" y="104" width="6" height="42" fill="#54331b"/>'+
+       '<path d="M'+(x+147)+' 106 L'+(x+180)+' 114 L'+(x+147)+' 124Z" fill="#f2b63c" stroke="#2b2118" stroke-width="2.5" stroke-linejoin="round"/>'+
+       '<rect x="'+(x+122)+'" y="240" width="44" height="62" fill="#4c3018"/>'+
+       '<rect x="'+(x+66)+'" y="220" width="38" height="38" fill="#9fd8e8" stroke="#2b2118" stroke-width="3.5"/>'+
+       '<rect x="'+(x+184)+'" y="220" width="38" height="38" fill="#9fd8e8" stroke="#2b2118" stroke-width="3.5"/>'+
+       diamond9(x+144,176,11,'#fff6e3')+diamond9(x+144,176,5.5,'#c1272d');
+    s+=nestedPerson9('laqiSnaw',x+252,GROUND9-70,54,70);
+    s+=nestedPerson9('laqiKuyuh',x-2,GROUND9-70,54,70);
+  }
+  return s;
+}
+function buildWalk9(){
+  var s='';
+  s+='<defs><linearGradient id="walkSky" x1="0" y1="0" x2="0" y2="1">'+
+     '<stop offset="0" stop-color="#aee3ef"/><stop offset=".62" stop-color="#dff2e4"/><stop offset="1" stop-color="#f7e8d5"/></linearGradient></defs>';
+  s+='<rect x="-300" y="0" width="'+(WORLD9+600)+'" height="360" fill="url(#walkSky)"/>';
+  s+='<circle cx="240" cy="58" r="30" fill="#ffd94d" stroke="#2b2118" stroke-width="3.5"/>';
+  /* quiet rainbow far over the home end of the path */
+  s+='<path d="M3180 252 A330 240 0 0 1 3840 252" fill="none" stroke="#b83a5e" stroke-width="11" opacity=".3"/>'+
+     '<path d="M3202 256 A308 218 0 0 1 3818 256" fill="none" stroke="#e9a820" stroke-width="11" opacity=".3"/>'+
+     '<path d="M3224 260 A286 196 0 0 1 3796 260" fill="none" stroke="#2c9159" stroke-width="11" opacity=".28"/>';
+  /* far mountains (slow parallax) */
+  s+='<g id="far9">';
+  for(var fx=-200;fx<WORLD9+400;fx+=330){
+    var fh=150+((fx*7)%70+70)%70;
+    s+='<path d="M'+fx+' 302 L'+(fx+180)+' '+(302-fh)+' L'+(fx+360)+' 302Z" fill="#8fb5ab"/>';
+  }
+  s+='</g>';
+  /* mid hills + pines (medium parallax) */
+  s+='<g id="mid9"><path d="M-300 302 Q500 218 1300 282 Q2100 340 2900 268 Q3500 220 4100 292 L4100 302 L-300 302Z" fill="#74b98a"/>';
+  for(var mx=-120;mx<WORLD9+300;mx+=185){
+    s+=pine9(mx+((mx*13)%60+60)%60,296,86+((mx*11)%46+46)%46,'#3d8a5c');
+  }
+  s+='</g>';
+  /* ground + path */
+  s+='<rect x="-300" y="'+GROUND9+'" width="'+(WORLD9+600)+'" height="58" fill="#2c9159"/>'+
+     '<rect x="-300" y="294" width="'+(WORLD9+600)+'" height="34" fill="#e9dcc0"/>'+
+     '<path d="M-300 311 L'+(WORLD9+300)+' 311" stroke="#c9a24d" stroke-width="5" stroke-dasharray="2 26" stroke-linecap="round"/>';
+  /* start sign + ramie */
+  s+='<rect x="52" y="238" width="9" height="64" fill="#54331b"/>'+
+     '<rect x="18" y="212" width="78" height="34" rx="8" fill="#fff6e3" stroke="#2b2118" stroke-width="3"/>'+
+     '<text x="57" y="236" text-anchor="middle" font-size="19" font-weight="900" fill="#2b2118">出發</text>';
+  [180,214,3680,3720].forEach(function(rx){
+    s+='<path d="M'+rx+' 302 Q'+(rx-8)+' 268 '+(rx-16)+' 252 M'+rx+' 302 Q'+rx+' 264 '+(rx+2)+' 246 M'+rx+' 302 Q'+(rx+10)+' 270 '+(rx+18)+' 254" fill="none" stroke="#2c9159" stroke-width="6" stroke-linecap="round"/>';
+  });
+  /* stations: landmark, signpost, ground ring */
+  STATIONS9.forEach(function(st,i){
+    s+='<g class="station9">'+landmark9(i,st.x)+
+       '<ellipse class="ring9" cx="'+st.x+'" cy="309" rx="56" ry="13" fill="none" stroke="#c9a24d" stroke-width="5"/>'+
+       '<rect x="'+(st.x-86)+'" y="226" width="9" height="76" fill="#54331b"/>'+
+       '<g class="sign9"><rect x="'+(st.x-138)+'" y="186" width="112" height="46" rx="10" fill="#fff6e3" stroke="#2b2118" stroke-width="3.5"/>'+
+       '<text x="'+(st.x-82)+'" y="208" text-anchor="middle" font-size="17" font-weight="900" fill="#94304d">闖關區 '+st.label+'</text>'+
+       '<text x="'+(st.x-82)+'" y="227" text-anchor="middle" font-size="15" font-weight="800" fill="#4c3a28">'+st.place+'・'+st.name+'</text></g></g>';
+  });
+  /* sisil the guide bird */
+  s+='<g id="sisil9"><g class="sisil-wing"><path d="M-4 -2 L-38 -20 L-30 4 L-6 8Z" fill="#40698c"/></g>'+
+     '<ellipse cx="0" cy="0" rx="27" ry="13" fill="#40698c"/>'+
+     '<ellipse cx="5" cy="5" rx="19" ry="7.5" fill="#f7f3e8"/>'+
+     '<circle cx="26" cy="-9" r="11" fill="#40698c"/><circle cx="29" cy="-7" r="6.5" fill="#f7f3e8"/>'+
+     '<path d="M36 -10 L52 -6 L36 -1Z" fill="#2b2118"/>'+
+     '<path d="M-24 -3 L-52 -12 L-44 4 L-25 6Z" fill="#40698c"/>'+
+     '<circle cx="28" cy="-10" r="2.4" fill="#2b2118"/></g>';
+  /* hero */
+  s+='<ellipse id="heroShadow9" cx="0" cy="0" rx="30" ry="7" fill="#1d5c3a" opacity=".35"/>'+
+     '<g id="hero9"></g>';
+  /* foreground grass */
+  s+='<g stroke="#1f7a4d" stroke-width="5" stroke-linecap="round">';
+  for(var gx=-60;gx<WORLD9+120;gx+=97){
+    s+='<path d="M'+gx+' 358 Q'+(gx-6)+' 338 '+(gx-13)+' 330 M'+(gx+12)+' 358 Q'+(gx+12)+' 336 '+(gx+20)+' 328" fill="none"/>';
+  }
+  s+='</g>';
+  walkSvgEl.innerHTML=s;
+  farG9=document.getElementById('far9');
+  midG9=document.getElementById('mid9');
+  sisilG9=document.getElementById('sisil9');
+  sisilWing9=sisilG9.querySelector('.sisil-wing');
+  ringEls9=Array.prototype.slice.call(walkSvgEl.querySelectorAll('.ring9'));
+  signEls9=Array.prototype.slice.call(walkSvgEl.querySelectorAll('.sign9 rect'));
+  refreshHero9();
+  refreshStations9();
+  placeWalk9(0);
+}
+function refreshHero9(){
+  heroG9=document.getElementById('hero9');
+  if(!heroG9)return;
+  heroG9.innerHTML=charMarkup9(heroKind9||'hunter');
+  legB9=heroG9.querySelector('.leg-b');legF9=heroG9.querySelector('.leg-f');
+  armB9=heroG9.querySelector('.arm-b');armF9=heroG9.querySelector('.arm-f');
+}
+function refreshStations9(){
+  ringEls9.forEach(function(ring,i){
+    var done=i<5?i<lv[8]:speakingDone9;
+    ring.setAttribute('stroke',done?'#2c9159':(i===target9?'#d94f70':'#c9a24d'));
+    ring.setAttribute('fill',done?'rgba(44,145,89,.28)':'none');
+    if(signEls9[i])signEls9[i].setAttribute('fill',done?'#dff0e2':(i===target9?'#fde9a8':'#fff6e3'));
+  });
+}
+function showBanner9(text){
+  walkBannerEl.textContent=text;
+  walkBannerEl.hidden=false;
+  clearTimeout(bannerTimer9);
+  bannerTimer9=setTimeout(function(){walkBannerEl.hidden=true;},2600);
+}
+function updateWalkStatus9(){
+  var st=STATIONS9[target9];
+  var dir=heroX9<=st.x?1:-1;
+  statusDir9=dir;
+  walkStatusEl.textContent=heroName9()+(dir>0?'，往右走 ▶':'，往左走 ◀')+
+    '：到「'+st.place+'」闖關區・'+st.name;
+}
+function placeWalk9(t){
+  var moving=phase9==='walk'&&(walkDir9!==0||walkTargetX9!==null);
+  var bob=0;
+  if(moving&&!reduced)bob=Math.abs(Math.sin(heroPhase9))*4.5;
+  else if(!reduced)bob=Math.sin(t*2.1)*1.4;
+  var hop=0;
+  if(hopStart9){
+    var hk=(performance.now()-hopStart9)/620;
+    if(hk>=1)hopStart9=0;
+    else hop=Math.sin(hk*Math.PI)*17;
+  }
+  var shadow=document.getElementById('heroShadow9');
+  if(shadow)shadow.setAttribute('transform','translate('+heroX9+' '+(GROUND9+9)+')');
+  if(heroG9)heroG9.setAttribute('transform',
+    'translate('+heroX9+' '+(GROUND9+6-bob-hop)+') scale('+(heroFace9*1.06)+' 1.06)');
+  var swing=reduced?0:heroSwing9;
+  if(legB9)legB9.setAttribute('transform','translate(-7 -54) rotate('+(-swing)+')');
+  if(legF9)legF9.setAttribute('transform','translate(8 -54) rotate('+swing+')');
+  if(armB9)armB9.setAttribute('transform','translate(-19 -94) rotate('+(swing*.72)+')');
+  if(armF9)armF9.setAttribute('transform','translate(19 -94) rotate('+(-swing*.72)+')');
+  walkSvgEl.setAttribute('viewBox',cam9+' 0 640 360');
+  if(farG9)farG9.setAttribute('transform','translate('+(cam9*.55)+' 0)');
+  if(midG9)midG9.setAttribute('transform','translate('+(cam9*.3)+' 0)');
+  if(sisilG9){
+    var st=STATIONS9[target9];
+    var sx=st.x-16,sy=142+(reduced?0:Math.sin(t*2.4)*8);
+    sisilG9.setAttribute('transform','translate('+sx+' '+sy+')');
+    if(sisilWing9)sisilWing9.setAttribute('transform',
+      'rotate('+(reduced?0:Math.sin(t*9)*24)+' -4 0)');
+  }
+  var ring=ringEls9[target9];
+  if(ring&&phase9==='walk'){
+    ring.setAttribute('stroke-width',reduced?5:(5+Math.sin(t*4.5)*1.8));
+  }
+}
+function arrive9(){
+  walkDir9=0;walkTargetX9=null;
+  heroFace9=1;
+  var st=STATIONS9[target9];
+  showBanner9('到「'+st.place+'」闖關區了！');
+  refreshStations9();
+  if(target9<5)startMission9(target9);
+  else startSpeak9();
+}
+function walkFrame9(ts){
+  if(!game9El.classList.contains('open')){walkRaf9=0;walkLast9=0;return;}
+  var dt=walkLast9?Math.min((ts-walkLast9)/1000,.05):0;
+  walkLast9=ts;
+  var t=ts/1000;
+  var moving=false;
+  if(phase9==='walk'&&dt>0){
+    var dir=walkDir9;
+    if(dir===0&&walkTargetX9!==null){
+      var diff=walkTargetX9-heroX9;
+      if(Math.abs(diff)<=7){walkTargetX9=null;}
+      else dir=diff>0?1:-1;
+    }
+    if(dir!==0){
+      moving=true;
+      heroFace9=dir;
+      heroX9+=dir*265*dt;
+      var maxX=STATIONS9[target9].x+72;
+      if(heroX9<70)heroX9=70;
+      if(heroX9>maxX)heroX9=maxX;
+      heroPhase9+=dt*11;
+      heroSwing9=Math.sin(heroPhase9)*27;
+      var wantDir=heroX9<=STATIONS9[target9].x?1:-1;
+      if(wantDir!==statusDir9)updateWalkStatus9();
+      if(Math.abs(heroX9-STATIONS9[target9].x)<=52){
+        placeWalk9(t);
+        arrive9();
+      }
+    }
+  }
+  if(!moving)heroSwing9*=Math.max(0,1-dt*9);
+  var camTarget=Math.max(0,Math.min(WORLD9-640,heroX9-272));
+  cam9+=(camTarget-cam9)*(dt?Math.min(1,dt*5):1);
+  if(Math.abs(camTarget-cam9)<.4)cam9=camTarget;
+  placeWalk9(t);
+  walkRaf9=requestAnimationFrame(walkFrame9);
+}
+function ensureWalkLoop9(){
+  if(!walkRaf9){walkLast9=0;walkRaf9=requestAnimationFrame(walkFrame9);}
+}
+function enterWalk9(target,fromX){
+  phase9='walk';
+  target9=target;
+  if(fromX!==null&&fromX!==undefined)heroX9=fromX;
+  heroFace9=heroX9<=STATIONS9[target].x?1:-1;
+  walkDir9=0;walkTargetX9=null;
+  mission9AreaEl.hidden=true;
+  speak9AreaEl.hidden=true;
+  walkBarEl.hidden=false;
+  var st=STATIONS9[target];
+  q9CountEl.textContent='走到闖關區 '+(target+1)+' / 6・'+st.place+'・'+st.name;
+  renderRoute9(target);
+  refreshStations9();
+  updateWalkStatus9();
+  cam9=Math.max(0,Math.min(WORLD9-640,heroX9-272));
+  placeWalk9(performance.now()/1000);
+  showBanner9('跟著 sisil，走到「'+st.place+'」闖關區');
+  walkSceneEl.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
+  ensureWalkLoop9();
+}
+function refreshPick9(){
+  [['hunter','pickHunter'],['weaver','pickWeaver']].forEach(function(cfg){
+    var btn=document.getElementById(cfg[1]);
+    var on=heroKind9===cfg[0];
+    btn.classList.toggle('selected',on);
+    btn.setAttribute('aria-checked',on?'true':'false');
+  });
+  var playBtn=document.getElementById('play9Btn');
+  playBtn.disabled=!heroKind9;
+  play9Label.textContent=!heroKind9?'先選一位夥伴':
+    ((lv[8]>0||speakingDone9)?'繼續旅程':'開始冒險');
+}
+Array.prototype.forEach.call(document.querySelectorAll('.char-art'),function(el){
+  el.innerHTML='<svg viewBox="-58 -142 116 148" aria-hidden="true">'+
+    charMarkup9(el.getAttribute('data-char'))+'</svg>';
+});
+['hunter','weaver'].forEach(function(kind){
+  document.getElementById(kind==='hunter'?'pickHunter':'pickWeaver')
+    .addEventListener('click',function(){
+      heroKind9=kind;
+      refreshPick9();
+      refreshHero9();
+      placeWalk9(performance.now()/1000);
+    });
+});
+function bindWalkBtn9(id,dir){
+  var btn=document.getElementById(id);
+  function press(e){
+    e.preventDefault();
+    if(phase9!=='walk')return;
+    walkTargetX9=null;
+    walkDir9=dir;
+    btn.classList.add('held');
+    try{btn.setPointerCapture(e.pointerId);}catch(err){}
+  }
+  function release(){
+    if(walkDir9===dir)walkDir9=0;
+    btn.classList.remove('held');
+  }
+  btn.addEventListener('pointerdown',press);
+  btn.addEventListener('pointerup',release);
+  btn.addEventListener('pointercancel',release);
+  btn.addEventListener('lostpointercapture',release);
+  btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+}
+bindWalkBtn9('walkLeft',-1);
+bindWalkBtn9('walkRight',1);
+document.getElementById('walkAutoBtn').addEventListener('click',function(){
+  if(phase9!=='walk')return;
+  walkDir9=0;
+  walkTargetX9=STATIONS9[target9].x;
+  walkStatusEl.textContent='跟著 sisil 走，'+heroName9()+'往「'+STATIONS9[target9].place+'」闖關區前進…';
+});
+walkSvgEl.addEventListener('pointerdown',function(e){
+  if(phase9!=='walk')return;
+  var rect=walkSvgEl.getBoundingClientRect();
+  if(!rect.width)return;
+  var wx=cam9+(e.clientX-rect.left)/rect.width*640;
+  walkDir9=0;
+  walkTargetX9=Math.max(70,Math.min(STATIONS9[target9].x+72,wx));
+});
+document.addEventListener('keydown',function(e){
+  if(!game9El.classList.contains('open')||phase9!=='walk')return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();
+    walkTargetX9=null;
+    walkDir9=e.key==='ArrowLeft'?-1:1;
+  }
+});
+document.addEventListener('keyup',function(e){
+  if(e.key==='ArrowLeft'&&walkDir9===-1)walkDir9=0;
+  if(e.key==='ArrowRight'&&walkDir9===1)walkDir9=0;
+});
+buildWalk9();
 function renderThread9(){
   thread9Dias.forEach(function(d,i){d.classList.toggle('on',i<lv[8]);});
   thread9Fill.style.width=(lv[8]/5*100)+'%';
@@ -5982,7 +6841,7 @@ function showScreen9(name){
 function openGame9(){
   game9El.classList.add('open');
   document.body.classList.add('playing');
-  play9Label.textContent=(lv[8]>0||speakingDone9)?'繼續旅程':'開始冒險';
+  refreshPick9();
   showScreen9(speakingDone9?'done':'intro');
 }
 function stopRecording9(){
@@ -6000,6 +6859,8 @@ function closeGame9(){
   stopAudio();
   stopRecording9();
   clearOwn9();
+  walkDir9=0;walkTargetX9=null;
+  if(walkRaf9){cancelAnimationFrame(walkRaf9);walkRaf9=0;walkLast9=0;}
   game9El.classList.remove('open');
   document.body.classList.remove('playing');
 }
@@ -6007,8 +6868,11 @@ function startMission9(i){
   stopAudio();
   stopRecording9();
   clearOwn9();
-  var card9=game9El.querySelector('.game-card');
-  if(card9)card9.scrollTop=0;
+  phase9='mission';target9=i;
+  walkDir9=0;walkTargetX9=null;
+  walkBarEl.hidden=true;
+  refreshStations9();
+  ensureWalkLoop9();
   q9Index=i;answered9=false;heard9=false;
   var item=session9[i];
   warmAudio(item.qAudio);
@@ -6097,6 +6961,7 @@ function startMission9(i){
     });
     options9El.appendChild(row);
   }
+  mission9AreaEl.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
 }
 function choose9(btn,value){
   if(answered9)return;
@@ -6122,7 +6987,9 @@ function choose9(btn,value){
     listen9Label.textContent='再聽一次';
     follow9Label.textContent=item.followLabel;
     follow9Btn.hidden=false;
-    next9Btn.textContent=q9Index>=4?'到最後一站':'往下一站';
+    hopStart9=performance.now();
+    refreshStations9();
+    next9Btn.textContent=q9Index>=4?'繼續走，走到學校':'繼續往前走';
     next9Btn.hidden=false;
     next9Btn.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
     /* Play right inside this tap (no setTimeout), like levels 1-8; the
@@ -6147,15 +7014,18 @@ follow9Btn.addEventListener('click',function(){
   playAudio(session9[q9Index].aAudio,null,follow9Btn,feedback9El);
 });
 next9Btn.addEventListener('click',function(){
-  if(q9Index>=4)startSpeak9();
-  else startMission9(q9Index+1);
+  /* walk on: the next question only triggers inside its zone */
+  enterWalk9(q9Index>=4?5:q9Index+1,null);
 });
 function startSpeak9(){
   stopAudio();
   stopRecording9();
   clearOwn9();
-  var card9=game9El.querySelector('.game-card');
-  if(card9)card9.scrollTop=0;
+  phase9='speak';target9=5;
+  walkDir9=0;walkTargetX9=null;
+  walkBarEl.hidden=true;
+  refreshStations9();
+  ensureWalkLoop9();
   warmAudio(picture9.audio);
   speak9TitleEl.textContent=picture9.title;
   speak9ZhEl.textContent=picture9.zh;
@@ -6182,6 +7052,7 @@ function startSpeak9(){
   own9Btn.hidden=true;
   feedback9SpeakEl.className='feedback';
   feedback9SpeakEl.textContent='先聽範例，再錄下你自己的介紹。';
+  speak9AreaEl.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
 }
 function micUnavailable9(){
   micFail9=true;
@@ -6274,6 +7145,9 @@ done9Btn.addEventListener('click',function(){
     return;
   }
   speakingDone9=true;
+  phase9='done';
+  walkBarEl.hidden=true;
+  refreshStations9();
   recordSpeaking();
   stopAudio();
   ownAudio9.pause();
@@ -6284,22 +7158,1599 @@ done9Btn.addEventListener('click',function(){
   if(card9)card9.scrollTop=0;
 });
 document.getElementById('play9Btn').addEventListener('click',function(){
+  if(!heroKind9)return;
   if(lv[8]===0&&!speakingDone9)drawSession9();
   showScreen9('play');
-  if(lv[8]>=5)startSpeak9();
-  else startMission9(Math.min(lv[8],4));
+  var target=lv[8]>=5?5:Math.min(lv[8],4);
+  /* resume just past the last finished zone, then walk to the next */
+  enterWalk9(target,target===0?120:STATIONS9[target-1].x+110);
 });
 document.getElementById('again9Btn').addEventListener('click',function(){
   lv[8]=0;speakingDone9=false;refreshUI();
   drawSession9();
+  if(!heroKind9){showScreen9('intro');refreshPick9();return;}
   showScreen9('play');
-  startMission9(0);
+  enterWalk9(0,120);
 });
 document.getElementById('home9Btn').addEventListener('click',closeGame9);
 document.getElementById('closeGame9').addEventListener('click',closeGame9);
 document.getElementById('toLevel9Btn').addEventListener('click',function(){
   closeGame8();openGame9();
 });
+
+/* ---------- homepage forest quest: 3D island walk ----------
+   The hunter / weaver is a 3D figure walking on the weaving island
+   itself, the camera following behind (drag to orbit, pinch / wheel
+   to zoom), like the director's learning island. Nine find-it
+   missions are real places spread over the island, one per level:
+   sisil gives the instruction （去找苧麻、去找線團…), hovers over the
+   goal, and the student walks there (tap the ground or a place label,
+   hold the direction pad, arrow keys, or follow sisil along the
+   island path). Arriving opens its word card
+   first — a picture card when the word has a fitting picture, a text
+   card with pronunciation when it does not (greetings, time words,
+   weather words…), never a forced picture — then one question drawn
+   from that level's existing bank, so every word, sentence and clip
+   is the official material already confirmed in levels 1-9. Forest
+   stamps are practice only and never touch the woven-cloth progress
+   or the teacher record. The rainbow bridge stays a quiet, respectful
+   closing image, not a reward. */
+/* wx/wz: the 3D place itself; ax/az: where the hero stands to arrive;
+   ly: label anchor height; routeIdx: arrival node on the island path */
+var FOREST_SPOTS=[
+  {find:'苧麻',label:'1 苧麻',icon:'ramie',wx:-7.6,wz:4.0,ax:-6.2,az:4.6,ly:1.15,routeIdx:2},
+  {find:'線團',label:'2 線團',icon:'yarn',wx:-4.7,wz:2.2,ax:-4.7,az:3.7,ly:0.75,routeIdx:4},
+  {find:'家人',label:'3 家人',icon:'family',wx:-7.9,wz:-2.3,ax:-6.6,az:-1.4,ly:1.25,routeIdx:6},
+  {find:'溪谷',label:'4 溪谷',icon:'valley',wx:0.4,wz:-6.4,ax:-1.3,az:-6.2,ly:0.95,routeIdx:9},
+  {find:'靈鳥 sisil',label:'5 靈鳥',icon:'bird',wx:7.3,wz:-7.4,ax:6.2,az:-6.4,ly:2.25,routeIdx:12},
+  {find:'織布機',label:'6 織布機',icon:'loom',wx:0,wz:-1.2,ax:2.4,az:0.9,ly:5.15,routeIdx:15},
+  {find:'口簧琴',label:'7 口簧琴',icon:'harp',wx:7.5,wz:2.7,ax:6.3,az:3.9,ly:1.15,routeIdx:17},
+  {find:'菱形織紋',label:'8 菱形織紋',icon:'diamond',wx:5.7,wz:5.5,ax:4.6,az:6.4,ly:1.75,routeIdx:18},
+  {find:'彩虹橋',label:'9 彩虹橋',icon:'rainbow',wx:-0.6,wz:-9.6,ax:0,az:-7.9,ly:2.35,routeIdx:22}
+];
+var FOREST_START={x:-2.0,z:8.6};
+var FOREST_ROUTE=[[-2.0,8.6],[-4.2,6.8],[-6.2,4.6],[-5.6,4.4],[-4.7,3.7],[-6.4,1.2],
+  [-6.6,-1.4],[-5.4,-4.4],[-2.8,-5.8],[-1.3,-6.2],[2.3,-6.6],[4.6,-6.8],[6.2,-6.4],
+  [5.4,-3.8],[4.5,-1.0],[2.4,0.9],[5.0,2.3],[6.3,3.9],[4.6,6.4],[3.6,3.2],[4.4,-0.8],
+  [3.4,-4.2],[1.9,-7.0],[0,-7.9]];
+var FOREST_GROUND_Y=-1.15;
+var forestEl=document.getElementById('forest');
+var forestTargetsEl=document.getElementById('forestTargets');
+var forestGuideArrowEl=document.getElementById('forestGuideArrow');
+var forestGuideArrowIcon=document.getElementById('forestGuideArrowIcon');
+var forestGuideArrowNum=document.getElementById('forestGuideArrowNum');
+var forestBannerMission=document.getElementById('forestMission');
+var forestBannerKicker=document.getElementById('forestKicker');
+var forestBannerHint=document.getElementById('forestHint');
+var forestStampsEl=document.getElementById('forestStamps');
+var forestToastEl=document.getElementById('forestToast');
+var forestOverlayEl=document.getElementById('forestOverlay');
+var forestCardEl=document.getElementById('forestCard');
+var forestAutoBtn=document.getElementById('forestAutoBtn');
+var forestSwapBtn=document.getElementById('forestSwapBtn');
+var forestDpadEl=document.getElementById('forestDpad');
+var forestKind=null,forestMissions=null,forestCurrent=0,forestDone=[];
+var forestPhase='pick',forestActive=false,forestStarted=false;
+var heroPos={x:FOREST_START.x,z:FOREST_START.z};
+var heroAngleF=0,heroTargetAngleF=0,heroPhaseF=0,heroSwingF=0,heroBobF=0,heroMovingF=false;
+var walkQueueF=[],pendingMissionF=null,keysF={},forestRaf=0,forestLast=0;
+var forestToastTimer=0,forestSuppress=false,forestSuppressSpot=-1;
+var camYawF=0,camPitchF=0.62,camDistF=9.5;
+var forestGroup=null,hero3D=null,hero3DKind=null,forestMarkers=[],forestGuideDias=[];
+var forestNpcs=[],forestRaycaster=null;
+
+/* ----- 3D figures: hunter / weaver / family, matching the 2D characters ----- */
+function fMesh(geo,color,x,y,z,parent,rough){
+  var m=new THREE.Mesh(geo,mat(color,rough==null?0.82:rough));
+  m.position.set(x,y,z);m.castShadow=true;
+  (parent||forestGroup).add(m);return m;
+}
+function fDiamond(color,x,y,z,parent,r){
+  var d=fMesh(new THREE.OctahedronGeometry(r||0.055),color,x,y,z,parent,0.5);
+  d.scale.set(1,1.4,0.35);return d;
+}
+function buildFigure3D(o){
+  var g=new THREE.Group();
+  function leg(side){
+    var pivot=new THREE.Group();pivot.position.set(0.13*side,0.66,0);g.add(pivot);
+    if(o.shorts!=null){
+      fMesh(new THREE.CylinderGeometry(0.115,0.105,0.26,10),o.shorts,0,-0.11,0,pivot);
+      fMesh(new THREE.CylinderGeometry(0.095,0.095,0.07,10),0xc1272d,0,-0.46,0,pivot);
+    }
+    fMesh(new THREE.CapsuleGeometry(0.082,0.3,4,10),o.skin,0,-0.3,0,pivot);
+    var shoe=fMesh(new THREE.BoxGeometry(0.15,0.09,0.27),0x2b2118,0,-0.615,0.05,pivot);
+    shoe.castShadow=true;
+    return pivot;
+  }
+  var legL=leg(-1),legR=leg(1);
+  if(o.skirt!=null){
+    var skirt=fMesh(new THREE.CylinderGeometry(0.3,0.47,0.54,16,1,true),o.skirt,0,0.62,0,g);
+    skirt.material=new THREE.MeshStandardMaterial({color:o.skirt,roughness:0.88,side:THREE.DoubleSide});
+    fMesh(new THREE.CylinderGeometry(0.455,0.475,0.11,16),0x2b2118,0,0.4,0,g);
+    [-0.24,0,0.24].forEach(function(dx,i){
+      var d=fDiamond(i===1?0xf2b63c:0xfff6e3,dx,0.56,0.4-Math.abs(dx)*0.28,g,0.05);
+      d.rotation.y=dx*1.4;
+    });
+  }
+  var torso=new THREE.Group();g.add(torso);
+  var chest=fMesh(new THREE.CapsuleGeometry(0.27,0.26,6,14),o.top,0,1.07,0,torso);
+  chest.scale.set(1,1,0.78);
+  var band=fMesh(new THREE.CylinderGeometry(0.285,0.29,0.17,16),o.band,0,1.23,0,torso);
+  band.scale.set(1,1,0.8);
+  var belt=fMesh(new THREE.CylinderGeometry(0.28,0.29,0.1,16),0x2b2118,0,0.89,0,torso);
+  belt.scale.set(1,1,0.8);
+  [-0.13,0,0.13].forEach(function(dx,i){
+    fDiamond(i===1?0x2b2118:0xc1272d,dx,1.08,0.215,torso,0.048);
+  });
+  if(o.strap){
+    var strap=fMesh(new THREE.BoxGeometry(0.09,0.64,0.03),0x7a1f2b,0,1.07,0.225,torso);
+    strap.rotation.z=0.62;
+  }
+  function arm(side){
+    var pivot=new THREE.Group();pivot.position.set(0.31*side,1.25,0);g.add(pivot);
+    pivot.rotation.z=0.14*side;
+    fMesh(new THREE.CapsuleGeometry(0.098,0.11,4,10),o.sleeve,0,-0.1,0,pivot);
+    fMesh(new THREE.CapsuleGeometry(0.07,0.24,4,10),o.skin,0,-0.32,0,pivot);
+    fMesh(new THREE.SphereGeometry(0.078,12,10),o.skin,0,-0.52,0,pivot);
+    return pivot;
+  }
+  var armL=arm(-1),armR=arm(1);
+  if(o.bag){
+    var bag=new THREE.Group();bag.position.set(-0.37,0.8,-0.04);bag.rotation.z=0.07;g.add(bag);
+    fMesh(new THREE.BoxGeometry(0.15,0.42,0.36),0xc1272d,0,0,0,bag);
+    fMesh(new THREE.BoxGeometry(0.16,0.07,0.37),0x2b2118,0,0.1,0,bag);
+    var bd=fDiamond(0xfff6e3,-0.085,-0.06,0,bag,0.07);bd.rotation.y=Math.PI/2;
+  }
+  if(o.bow){
+    var bow=new THREE.Group();bow.position.set(0.05,1.06,-0.3);bow.rotation.z=0.2;g.add(bow);
+    var arc=fMesh(new THREE.TorusGeometry(0.54,0.028,8,28,2.0),0x6e4a2f,0,0,0,bow,0.7);
+    arc.rotation.z=Math.PI-1.0;
+    var str=fMesh(new THREE.CylinderGeometry(0.008,0.008,0.92,5),0xe9dcc0,-0.29,0,0,bow,0.6);
+    str.castShadow=false;
+  }
+  if(o.cloth){
+    var drape=new THREE.Group();drape.position.set(0.42,0.94,0.1);drape.rotation.z=-0.06;g.add(drape);
+    fMesh(new THREE.BoxGeometry(0.31,0.54,0.035),0xfff6e3,0,0,0,drape);
+    fMesh(new THREE.BoxGeometry(0.31,0.1,0.04),0xc1272d,0,0.22,0,drape);
+    fDiamond(0xc1272d,0,0.02,0.03,drape,0.055);
+    fDiamond(0x159e8c,0,-0.16,0.03,drape,0.055);
+    var yarn=fMesh(new THREE.SphereGeometry(0.135,16,12),0xd94f70,-0.4,0.74,0.1,g,0.75);
+    [0.5,1.4].forEach(function(rx){
+      var wrap=fMesh(new THREE.TorusGeometry(0.135,0.014,6,22),0x94304d,-0.4,0.74,0.1,g,0.7);
+      wrap.rotation.set(rx,rx*1.7,0);
+    });
+  }
+  var head=new THREE.Group();head.position.y=1.54;g.add(head);
+  fMesh(new THREE.SphereGeometry(0.27,20,16),o.skin,0,0,0,head,0.65);
+  if(o.longHair){
+    var hairBack=fMesh(new THREE.CapsuleGeometry(0.19,0.38,6,12),o.hair,0,-0.3,-0.21,head,0.9);
+    hairBack.scale.set(0.95,1,0.5);
+    fMesh(new THREE.SphereGeometry(0.13,14,10),o.hair,0,0.3,-0.09,head,0.9);
+  }
+  var hairTop=fMesh(new THREE.SphereGeometry(0.288,20,14,0,Math.PI*2,0,Math.PI*0.58),o.hair,0,0.035,-0.03,head,0.9);
+  hairTop.rotation.x=-0.32;
+  var hb=fMesh(new THREE.TorusGeometry(0.265,0.056,10,28),o.headband,0,0.13,0,head,0.75);
+  hb.rotation.x=Math.PI/2-0.3;
+  fDiamond(o.headbandDia||0xfff6e3,0,0.17,0.27,head,0.05);
+  if(o.headbandTail){
+    var tail=fMesh(new THREE.BoxGeometry(0.09,0.3,0.025),o.headband,-0.27,-0.05,-0.06,head);
+    tail.rotation.z=0.25;
+  }
+  [-1,1].forEach(function(side){
+    fMesh(new THREE.SphereGeometry(0.029,10,8),0x2b2118,0.096*side,0.015,0.252,head,0.4);
+    var cheek=fMesh(new THREE.SphereGeometry(0.045,10,8),0xe9762b,0.165*side,-0.075,0.2,head,0.7);
+    cheek.scale.set(1,0.75,0.4);
+  });
+  var smile=fMesh(new THREE.TorusGeometry(0.058,0.013,8,18,Math.PI),0x2b2118,0,-0.075,0.258,head,0.5);
+  smile.rotation.z=Math.PI;smile.castShadow=false;
+  if(o.cane){
+    var cane=fMesh(new THREE.CylinderGeometry(0.025,0.03,1.05,8),0x6e4a2f,0.42,0.55,0.12,g,0.85);
+    cane.rotation.z=0.1;
+  }
+  g.scale.setScalar(o.scale||0.9);
+  return {group:g,legL:legL,legR:legR,armL:armL,armR:armR,head:head,torso:torso};
+}
+function heroFigureOpts(kind){
+  if(kind==='weaver')return {skin:0xf2c49b,top:0xfff6e3,band:0xc1272d,sleeve:0xc1272d,
+    skirt:0x7a1f2b,hair:0x2b2118,headband:0x2b2118,headbandDia:0xd94f70,longHair:true,cloth:true};
+  return {skin:0xeebd8f,top:0xfff6e3,band:0xc1272d,sleeve:0xfff6e3,shorts:0x3d3436,
+    hair:0x2b2118,headband:0xc1272d,headbandTail:true,strap:true,bag:true,bow:true};
+}
+function ensureForest3D(){
+  if(forestGroup)return;
+  forestGroup=new THREE.Group();forestGroup.visible=false;world.add(forestGroup);
+  forestRaycaster=new THREE.Raycaster();
+  buildForestPath();
+  buildForestProps();
+  buildForestMarkers();
+}
+function buildForestPath(){
+  var pts=FOREST_ROUTE.map(function(p){return new THREE.Vector3(p[0],FOREST_GROUND_Y+0.055,p[1]);});
+  var curve=new THREE.CatmullRomCurve3(pts,false,'catmullrom',0.18);
+  var samples=curve.getPoints(240),verts=[],idx=[];
+  for(var i=0;i<samples.length;i++){
+    var p=samples[i],q=samples[Math.min(i+1,samples.length-1)],o=samples[Math.max(i-1,0)];
+    var dx=q.x-o.x,dz=q.z-o.z,len=Math.hypot(dx,dz)||1;
+    var nx=-dz/len,nz=dx/len,w=0.62;
+    verts.push(p.x-nx*w,p.y,p.z-nz*w,p.x+nx*w,p.y,p.z+nz*w);
+    if(i<samples.length-1){var a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  geo.setIndex(idx);geo.computeVertexNormals();
+  var path=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xe8d5a8,roughness:1,
+    polygonOffset:true,polygonOffsetFactor:-1}));
+  path.receiveShadow=true;forestGroup.add(path);
+  for(var s2=6;s2<samples.length;s2+=13){
+    var sp=samples[s2],side=(s2/13)%2?1:-1;
+    var st=fMesh(new THREE.DodecahedronGeometry(0.13+((s2*7)%5)*0.02,0),0xb9c2c0,
+      sp.x+side*0.78,FOREST_GROUND_Y+0.07,sp.z+((s2*3)%5-2)*0.12,forestGroup,0.95);
+    st.rotation.set(s2,s2*1.7,0);
+  }
+  /* start sign */
+  var sign=new THREE.Group();sign.position.set(-2.85,FOREST_GROUND_Y,8.35);sign.rotation.y=0.35;
+  forestGroup.add(sign);
+  fMesh(new THREE.CylinderGeometry(0.06,0.075,1.15,8),0x54331b,0,0.57,0,sign);
+  var cv=document.createElement('canvas');cv.width=256;cv.height=128;
+  var cx=cv.getContext('2d');
+  cx.fillStyle='#fff6e3';cx.fillRect(0,0,256,128);
+  cx.strokeStyle='#2b2118';cx.lineWidth=10;cx.strokeRect(5,5,246,118);
+  cx.fillStyle='#c1272d';cx.beginPath();
+  cx.moveTo(128,14);cx.lineTo(146,32);cx.lineTo(128,50);cx.lineTo(110,32);cx.closePath();cx.fill();
+  cx.fillStyle='#2b2118';cx.font='900 52px "Noto Sans TC",sans-serif';
+  cx.textAlign='center';cx.textBaseline='middle';cx.fillText('出發',128,88);
+  var signTex=new THREE.CanvasTexture(cv);signTex.colorSpace=THREE.SRGBColorSpace;
+  var board=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.48,0.06),
+    [mat(0x6e4a2f),mat(0x6e4a2f),mat(0x6e4a2f),mat(0x6e4a2f),
+     new THREE.MeshStandardMaterial({map:signTex,roughness:0.85}),mat(0x6e4a2f)]);
+  board.position.y=1.28;board.castShadow=true;sign.add(board);
+}
+function ramiePlant(x,z,s,lean){
+  var g=new THREE.Group();g.position.set(x,FOREST_GROUND_Y,z);g.rotation.z=lean;forestGroup.add(g);
+  fMesh(new THREE.CylinderGeometry(0.03*s,0.045*s,1.55*s,6),0x2f7d52,0,0.78*s,0,g,0.9);
+  for(var i=0;i<5;i++){
+    var a=i*1.26+lean*4;
+    var leaf=fMesh(new THREE.ConeGeometry(0.11*s,0.85*s,5),i%2?0x3da35d:0x2c9159,
+      Math.sin(a)*0.3*s,(0.75+i*0.17)*s,Math.cos(a)*0.3*s,g,0.9);
+    leaf.scale.z=0.35;
+    leaf.rotation.set(-Math.cos(a)*0.95,0,Math.sin(a)*0.95);
+  }
+}
+function buildForestProps(){
+  var i,spot;
+  /* 1 ramie patch + basket of fibre */
+  var soil=fMesh(new THREE.CylinderGeometry(1.12,1.25,0.16,20),0x7a5636,-7.6,FOREST_GROUND_Y+0.05,4.0,forestGroup,1);
+  soil.receiveShadow=true;
+  [[-8.25,3.6,1.05],[-7.85,4.35,1.2],[-7.35,3.55,0.95],[-7.05,4.3,1.1],[-7.65,3.95,1.3],
+   [-8.05,4.5,0.85],[-7.2,4.65,0.9]].forEach(function(p,j){ramiePlant(p[0],p[1],p[2],(j-3)*0.045);});
+  var basket=new THREE.Group();basket.position.set(-6.55,FOREST_GROUND_Y,3.35);forestGroup.add(basket);
+  fMesh(new THREE.CylinderGeometry(0.34,0.26,0.42,12,1,true),0xb98a4e,0,0.21,0,basket,0.95)
+    .material=new THREE.MeshStandardMaterial({color:0xb98a4e,roughness:0.95,side:THREE.DoubleSide});
+  var brim=fMesh(new THREE.TorusGeometry(0.34,0.035,8,20),0x8a5a2b,0,0.42,0,basket,0.9);
+  brim.rotation.x=Math.PI/2;
+  [[-0.12,0.48,0.05],[0.13,0.5,-0.04],[0,0.56,0.1]].forEach(function(p){
+    fMesh(new THREE.SphereGeometry(0.17,14,10),0xf3e5c8,p[0],p[1],p[2],basket,0.9);
+  });
+  /* 2 yarn basket beside the big yarn balls */
+  var basket2=basket.clone();basket2.position.set(-5.65,FOREST_GROUND_Y,3.15);forestGroup.add(basket2);
+  [[-5.78,3.05,0xc1272d],[-5.5,3.28,0x159e8c],[-5.64,3.16,0xf2b63c]].forEach(function(p,j){
+    fMesh(new THREE.SphereGeometry(0.19,16,12),p[2],p[0],FOREST_GROUND_Y+0.52+(j===2?0.14:0),p[1],forestGroup,0.8);
+  });
+  /* 3 family waiting by the house: elder waves, child beside */
+  var elder=buildFigure3D({skin:0xeebd8f,top:0x159e8c,band:0x2b2118,sleeve:0x159e8c,
+    skirt:0x174f47,hair:0xd8d3c8,headband:0x2b2118,headbandDia:0xf2b63c,longHair:true,cane:true,scale:0.88});
+  elder.group.position.set(-7.9,FOREST_GROUND_Y,-2.3);elder.group.rotation.y=0.75;
+  forestGroup.add(elder.group);forestNpcs.push({fig:elder,wave:true,phase:0});
+  var child=buildFigure3D({skin:0xf2c49b,top:0xf2b63c,band:0xc1272d,sleeve:0xf2b63c,
+    shorts:0x159e8c,hair:0x2b2118,headband:0x159e8c,scale:0.6});
+  child.group.position.set(-7.05,FOREST_GROUND_Y,-1.75);child.group.rotation.y=0.55;
+  forestGroup.add(child.group);forestNpcs.push({fig:child,wave:false,phase:1.7});
+  /* 4 wooden bridge over the Liwu stream */
+  var bridge=new THREE.Group();bridge.position.set(0.4,FOREST_GROUND_Y,-6.4);bridge.rotation.y=0.1;
+  forestGroup.add(bridge);
+  for(i=0;i<10;i++){
+    var bx=-1.85+i*0.41,by=0.16+Math.sin(i/9*Math.PI)*0.34;
+    var plank=fMesh(new THREE.BoxGeometry(0.36,0.09,1.75),i%2?0x8a5a2b:0x7a4f2a,bx,by,0,bridge,0.9);
+    plank.rotation.z=Math.cos(i/9*Math.PI)*0.16;
+  }
+  [-0.82,0.82].forEach(function(rz){
+    for(i=0;i<5;i++){
+      var px=-1.85+i*0.92,py=0.16+Math.sin(i/4*Math.PI)*0.34;
+      fMesh(new THREE.CylinderGeometry(0.05,0.06,0.72,8),0x54331b,px,py+0.34,rz,bridge,0.9);
+    }
+    var rail=fMesh(new THREE.CylinderGeometry(0.045,0.045,3.95,8),0x6e4a2f,0,0.92,rz,bridge,0.9);
+    rail.rotation.z=Math.PI/2;
+  });
+  [[-1.7,0.7],[1.7,-0.7],[-1.7,-0.7],[1.7,0.7]].forEach(function(p){
+    fMesh(new THREE.CylinderGeometry(0.09,0.11,0.9,8),0x54331b,p[0],-0.25,p[1],bridge,0.95);
+  });
+  /* 5 sisil perch tree with nest */
+  var perch=new THREE.Group();perch.position.set(7.3,FOREST_GROUND_Y,-7.4);forestGroup.add(perch);
+  var trunk=fMesh(new THREE.CylinderGeometry(0.17,0.3,2.7,9),0x6b4429,0,1.35,0,perch,0.95);
+  trunk.rotation.z=0.09;
+  [[-0.75,2.75,0.1,1.15],[0.7,3.0,-0.15,-1.0],[0.1,3.35,0.45,0.35]].forEach(function(b){
+    var br=fMesh(new THREE.CylinderGeometry(0.06,0.1,1.7,7),0x6b4429,b[0]*0.55,b[1],b[2],perch,0.95);
+    br.rotation.z=b[3];
+  });
+  [[-0.9,3.35,0,0.95],[0.85,3.6,-0.2,1.05],[0,3.95,0.3,1.15],[-0.2,3.5,0.75,0.8]].forEach(function(c,j){
+    var blob=fMesh(new THREE.SphereGeometry(c[3],14,10),[0x1f7a4d,0x2c9159,0x359e63,0x17603e][j],
+      c[0],c[1],c[2],perch,0.92);
+    blob.scale.y=0.78;
+  });
+  var nest=fMesh(new THREE.TorusGeometry(0.4,0.17,9,20),0x8a5a2b,-0.78,2.98,0.32,perch,1);
+  nest.rotation.x=Math.PI/2-0.18;nest.scale.y=1;
+  [[-0.9,3.1,0.26],[-0.64,3.12,0.4],[-0.78,3.16,0.2]].forEach(function(p){
+    var egg=fMesh(new THREE.SphereGeometry(0.11,12,10),0xdff0f2,p[0],p[1],p[2],perch,0.55);
+    egg.scale.y=1.25;
+  });
+  /* 7 jaw harp on its stone (east terrace) */
+  var harpG=new THREE.Group();harpG.position.set(7.5,FOREST_GROUND_Y,2.7);harpG.rotation.y=-0.6;
+  forestGroup.add(harpG);
+  var stone=fMesh(new THREE.DodecahedronGeometry(0.66,0),0xdfe5e1,0,0.34,0,harpG,0.92);
+  stone.scale.y=0.78;
+  var harpFrame=fMesh(new THREE.TorusGeometry(0.5,0.07,9,30,Math.PI*1.35),0x5a4632,0,1.18,0,harpG,0.45);
+  harpFrame.material=new THREE.MeshStandardMaterial({color:0x5a4632,roughness:0.45,metalness:0.35});
+  harpFrame.rotation.z=Math.PI*0.82;
+  var tongue=fMesh(new THREE.BoxGeometry(0.1,1.0,0.045),0xc9a24d,0,1.05,0,harpG,0.35);
+  tongue.material=new THREE.MeshStandardMaterial({color:0xc9a24d,roughness:0.35,metalness:0.6});
+  /* 8 diamond-pattern cloth stand */
+  var stand=new THREE.Group();stand.position.set(5.7,FOREST_GROUND_Y,5.5);stand.rotation.y=-0.55;
+  forestGroup.add(stand);
+  [-0.88,0.88].forEach(function(px){
+    fMesh(new THREE.CylinderGeometry(0.07,0.09,2.15,9),0x54331b,px,1.07,0,stand,0.9);
+    fMesh(new THREE.BoxGeometry(0.34,0.14,0.8),0x54331b,px,0.07,0,stand,0.9);
+    var knob=fMesh(new THREE.OctahedronGeometry(0.13),0xc1272d,px,2.28,0,stand,0.5);
+    knob.scale.y=1.45;
+  });
+  var standBar=fMesh(new THREE.CylinderGeometry(0.055,0.055,1.95,9),0x6e4a2f,0,2.08,0,stand,0.9);
+  standBar.rotation.z=Math.PI/2;
+  var dc=document.createElement('canvas');dc.width=384;dc.height=288;
+  var dctx=dc.getContext('2d');
+  dctx.fillStyle='#fff6e3';dctx.fillRect(0,0,384,288);
+  dctx.fillStyle='#c1272d';dctx.fillRect(0,0,384,34);dctx.fillRect(0,254,384,34);
+  dctx.strokeStyle='#2b2118';dctx.lineWidth=8;dctx.strokeRect(4,4,376,280);
+  var diaCols=['#c1272d','#159e8c','#e9a820','#2b6ea8','#d94f70','#2c9159'];
+  for(var r2=0;r2<3;r2++)for(var c2=0;c2<4;c2++){
+    var ccx=58+c2*90,ccy=82+r2*62,col=diaCols[(r2*4+c2)%6];
+    dctx.fillStyle=col;dctx.beginPath();
+    dctx.moveTo(ccx,ccy-26);dctx.lineTo(ccx+34,ccy);dctx.lineTo(ccx,ccy+26);dctx.lineTo(ccx-34,ccy);
+    dctx.closePath();dctx.fill();
+    dctx.fillStyle='#fff6e3';dctx.beginPath();
+    dctx.moveTo(ccx,ccy-13);dctx.lineTo(ccx+17,ccy);dctx.lineTo(ccx,ccy+13);dctx.lineTo(ccx-17,ccy);
+    dctx.closePath();dctx.fill();
+  }
+  var diaTex=new THREE.CanvasTexture(dc);diaTex.colorSpace=THREE.SRGBColorSpace;
+  var standCloth=new THREE.Mesh(new THREE.PlaneGeometry(1.58,1.18),
+    new THREE.MeshStandardMaterial({map:diaTex,roughness:0.85,side:THREE.DoubleSide}));
+  standCloth.position.y=1.42;standCloth.castShadow=true;stand.add(standCloth);
+  for(i=0;i<7;i++){
+    var ts=fMesh(new THREE.ConeGeometry(0.045,0.3,6),[0xc1272d,0xf3e5c8,0x159e8c][i%3],
+      -0.66+i*0.22,0.68,0,stand,0.85);
+    ts.rotation.x=Math.PI;
+  }
+  /* 9 rainbow bridge: quiet arcs over the back stream */
+  var rainbow=new THREE.Group();rainbow.position.set(-0.6,FOREST_GROUND_Y,-9.6);rainbow.rotation.y=0.08;
+  forestGroup.add(rainbow);
+  [0xb83a5e,0xe9762b,0xe9a820,0x2c9159,0x2b6ea8].forEach(function(col,ai){
+    var arc=new THREE.Mesh(new THREE.TorusGeometry(2.75-ai*0.3,0.1,9,56,Math.PI),
+      new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.72,depthWrite:false}));
+    arc.position.y=0.05;rainbow.add(arc);
+  });
+  for(i=0;i<11;i++){
+    var rx=-2.3+i*0.46,ry=0.14+Math.sin(i/10*Math.PI)*0.55;
+    var rplank=fMesh(new THREE.BoxGeometry(0.42,0.09,1.6),i%2?0x8a5a2b:0x7a4f2a,rx,ry,0,rainbow,0.9);
+    rplank.rotation.z=Math.cos(i/10*Math.PI)*0.2;
+  }
+  [-2.45,2.45].forEach(function(px){
+    fMesh(new THREE.CylinderGeometry(0.09,0.12,1.5,9),0x54331b,px,0.75,0.72,rainbow,0.9);
+    fMesh(new THREE.CylinderGeometry(0.09,0.12,1.5,9),0x54331b,px,0.75,-0.72,rainbow,0.9);
+    var rk=fMesh(new THREE.OctahedronGeometry(0.16),0xf2b63c,px,1.68,0,rainbow,0.5);
+    rk.scale.y=1.45;
+  });
+}
+function buildForestMarkers(){
+  FOREST_SPOTS.forEach(function(spot){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.8,0.06,9,40),
+      new THREE.MeshStandardMaterial({color:0xc9a24d,roughness:0.55,
+        emissive:0xc9a24d,emissiveIntensity:0.25}));
+    ring.rotation.x=Math.PI/2;
+    ring.position.set(spot.ax,FOREST_GROUND_Y+0.1,spot.az);forestGroup.add(ring);
+    var disc=new THREE.Mesh(new THREE.CircleGeometry(0.8,32),
+      new THREE.MeshBasicMaterial({color:0xf2b63c,transparent:true,opacity:0.16,depthWrite:false}));
+    disc.rotation.x=-Math.PI/2;
+    disc.position.set(spot.ax,FOREST_GROUND_Y+0.085,spot.az);forestGroup.add(disc);
+    var dia=new THREE.Group();dia.position.set(spot.ax,0.5,spot.az);forestGroup.add(dia);
+    var outer=new THREE.Mesh(new THREE.OctahedronGeometry(0.3),
+      new THREE.MeshStandardMaterial({color:0xc9a24d,roughness:0.35,flatShading:true,
+        emissive:0xc9a24d,emissiveIntensity:0.3}));
+    outer.scale.set(1,1.45,0.42);outer.castShadow=true;dia.add(outer);
+    var inner=new THREE.Mesh(new THREE.OctahedronGeometry(0.17),mat(0xfff6e3,0.5));
+    inner.scale.set(1,1.45,0.5);inner.position.z=0.09;dia.add(inner);
+    forestMarkers.push({ring:ring,disc:disc,dia:dia,outer:outer,baseY:0.5});
+  });
+  for(var i=0;i<8;i++){
+    var gd=new THREE.Mesh(new THREE.OctahedronGeometry(0.14),
+      new THREE.MeshStandardMaterial({color:0xf2b63c,roughness:0.35,flatShading:true,
+        emissive:0xf2b63c,emissiveIntensity:0.55,transparent:true,opacity:0.95}));
+    gd.scale.set(1,1.45,0.45);gd.visible=false;forestGroup.add(gd);
+    forestGuideDias.push(gd);
+  }
+}
+var FOREST_OBSTACLES=[[-6.7,-5.2,1.5],[6.8,-5.4,1.5],[-5.6,-8.6,1.3],[5.8,-8.9,1.3],
+  [-8.6,-2.6,1.2],[8.7,-2.8,1.2],[-7.5,-4,0.8],[7.6,-4.5,0.85],[-4.6,4.6,0.55],[4.9,4.9,0.6],
+  [8.8,2.8,0.65],[-8.6,2.6,0.65],[-6.2,-7.5,0.95],[-4.7,1.6,0.65],[4.7,1.6,0.65],
+  [-4.05,2.7,0.6],[4.05,2.7,0.6],[-3.55,5.3,0.8],[3.65,5.3,0.95],[-7.6,4.0,1.0],
+  [-7.9,-2.3,0.7],[7.5,2.7,0.85],[5.7,5.5,0.8],[-5.9,1.8,0.7],[5.9,1.8,0.7],[7.3,-7.4,0.8]];
+function collideForest(){
+  var e=(heroPos.x*heroPos.x)/(11.4*11.4)+(heroPos.z*heroPos.z)/(10.3*10.3);
+  if(e>1){var k=1/Math.sqrt(e);heroPos.x*=k;heroPos.z*=k;}
+  /* the big loom cloth blocks the middle */
+  if(heroPos.x>-3.85&&heroPos.x<3.85&&heroPos.z>-1.8&&heroPos.z<-0.6){
+    var pushL=heroPos.x+3.85,pushR=3.85-heroPos.x,pushB=heroPos.z+1.8,pushF=-0.6-heroPos.z;
+    var m=Math.min(pushL,pushR,pushB,pushF);
+    if(m===pushL)heroPos.x=-3.85;else if(m===pushR)heroPos.x=3.85;
+    else if(m===pushB)heroPos.z=-1.8;else heroPos.z=-0.6;
+  }
+  FOREST_OBSTACLES.forEach(function(ob){
+    var dx=heroPos.x-ob[0],dz=heroPos.z-ob[1],d=Math.hypot(dx,dz);
+    if(d<ob[2]&&d>0.0001){heroPos.x=ob[0]+dx/d*ob[2];heroPos.z=ob[1]+dz/d*ob[2];}
+  });
+}
+function angleLerpF(a,b,k){
+  var d=(b-a)%(Math.PI*2);
+  if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;
+  return a+d*k;
+}
+
+
+function forestPick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function forestDistractors(pool,correct,n){
+  var seen={},out=[];
+  shuffled(pool).forEach(function(w){
+    if(w!==correct&&!seen[w]&&out.length<n){seen[w]=1;out.push(w);}
+  });
+  return out;
+}
+function forestIcon(kind){
+  var ink='#2b2118',s='';
+  if(kind==='ramie'){
+    s='<path d="M34 90 V34M50 90 V22M66 90 V38" stroke="#2f7d52" stroke-width="5" stroke-linecap="round"/>'+
+      '<g fill="#3da35d" stroke="'+ink+'" stroke-width="2.5">'+
+      '<ellipse cx="24" cy="44" rx="15" ry="7" transform="rotate(-38 24 44)"/>'+
+      '<ellipse cx="62" cy="34" rx="15" ry="7" transform="rotate(34 62 34)"/>'+
+      '<ellipse cx="40" cy="26" rx="15" ry="7" transform="rotate(-34 40 26)"/>'+
+      '<ellipse cx="76" cy="50" rx="14" ry="7" transform="rotate(36 76 50)"/></g>'+
+      '<path d="M18 92 Q50 84 82 92" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>';
+  }else if(kind==='yarn'){
+    s='<circle cx="34" cy="62" r="21" fill="#d93a2b" stroke="'+ink+'" stroke-width="3"/>'+
+      '<circle cx="66" cy="62" r="21" fill="#159e8c" stroke="'+ink+'" stroke-width="3"/>'+
+      '<circle cx="50" cy="38" r="20" fill="#f2b63c" stroke="'+ink+'" stroke-width="3"/>'+
+      '<path d="M16 54 Q34 66 52 54M16 70 Q34 58 52 70M48 54 Q66 66 84 54M48 70 Q66 58 84 70'+
+      'M34 30 Q50 42 66 30M34 46 Q50 34 66 46" fill="none" stroke="'+ink+'" stroke-width="2.2" opacity=".45"/>'+
+      '<path d="M78 78 Q90 88 82 94" fill="none" stroke="#159e8c" stroke-width="3.5" stroke-linecap="round"/>';
+  }else if(kind==='family'){
+    s=personSVG('bubu').replace('<svg ','<svg x="8" y="14" width="46" height="72" ')+
+      personSVG('laqi').replace('<svg ','<svg x="52" y="34" width="38" height="56" ');
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">'+s+'</svg>';
+  }else if(kind==='valley'){
+    s='<path d="M6 14 L38 14 L30 88 L6 88Z" fill="#9aa5a0" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/>'+
+      '<path d="M94 14 L62 14 L70 88 L94 88Z" fill="#7fa8a0" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/>'+
+      '<path d="M44 14 Q56 38 46 58 Q38 74 48 90 L60 90 Q52 70 60 52 Q68 34 58 14Z" fill="#37a8b8"/>'+
+      '<path d="M48 30 q6 5 0 10M54 58 q6 5 0 10" fill="none" stroke="#dff6f8" stroke-width="3.5" stroke-linecap="round"/>';
+  }else if(kind==='bird'){
+    s='<path d="M64 58 L92 78 L58 76Z" fill="#20557f"/>'+
+      '<ellipse cx="46" cy="58" rx="27" ry="20" transform="rotate(-16 46 58)" fill="#2b6ea8" stroke="'+ink+'" stroke-width="3"/>'+
+      '<ellipse cx="40" cy="66" rx="16" ry="10" transform="rotate(-16 40 66)" fill="#f3e5c8"/>'+
+      '<path d="M42 44 Q64 48 62 66 Q44 70 36 56Z" fill="#20557f"/>'+
+      '<circle cx="26" cy="38" r="15" fill="#2b6ea8" stroke="'+ink+'" stroke-width="3"/>'+
+      '<path d="M13 36 L2 41 L13 46Z" fill="#e9762b" stroke="'+ink+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+      '<circle cx="24" cy="35" r="2.6" fill="'+ink+'"/>'+
+      '<path d="M18 88 Q50 80 84 88" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>';
+  }else if(kind==='loom'){
+    s='<rect x="18" y="14" width="8" height="74" fill="#54331b"/><rect x="74" y="14" width="8" height="74" fill="#54331b"/>'+
+      '<rect x="12" y="10" width="76" height="9" rx="3" fill="#6e4a2f" stroke="'+ink+'" stroke-width="2.5"/>'+
+      '<rect x="26" y="24" width="48" height="46" fill="#fff6e3" stroke="'+ink+'" stroke-width="3"/>'+
+      diamond9(38,38,6,'#c1272d')+diamond9(50,38,6,'#159e8c')+diamond9(62,38,6,'#e9a820')+
+      diamond9(38,56,6,'#2b6ea8')+diamond9(50,56,6,'#c1272d')+diamond9(62,56,6,'#7a4fa3')+
+      '<path d="M30 70 v10M42 70 v12M54 70 v10M66 70 v12" stroke="#c1272d" stroke-width="3.5" stroke-linecap="round"/>';
+  }else if(kind==='harp'){
+    s='<g transform="rotate(-16 50 50)"><rect x="12" y="42" width="76" height="17" rx="8" fill="#d9b878" stroke="'+ink+'" stroke-width="3"/>'+
+      '<rect x="30" y="47" width="40" height="7" rx="3.5" fill="#8a5a2b"/>'+
+      '<path d="M20 42 v17M80 42 v17" stroke="'+ink+'" stroke-width="2.5" opacity=".5"/></g>'+
+      '<path d="M74 22 q8 8 0 16M84 16 q12 14 0 28" fill="none" stroke="#0f7a6a" stroke-width="4" stroke-linecap="round"/>'+
+      '<path d="M16 78 Q50 70 84 78" fill="none" stroke="#c9a24d" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>';
+  }else if(kind==='diamond'){
+    s='<rect x="16" y="16" width="68" height="68" rx="6" fill="#fff6e3" stroke="'+ink+'" stroke-width="3.5"/>'+
+      '<path d="M16 28 L84 28" stroke="#c1272d" stroke-width="6"/>'+
+      diamond9(32,46,8,'#c1272d')+diamond9(50,46,8,'#159e8c')+diamond9(68,46,8,'#e9a820')+
+      diamond9(32,68,8,'#2b6ea8')+diamond9(50,68,8,'#d94f70')+diamond9(68,68,8,'#2c9159');
+  }else if(kind==='rainbow'){
+    s='<path d="M12 78 a38 38 0 0 1 76 0" fill="none" stroke="#d94f70" stroke-width="7"/>'+
+      '<path d="M21 78 a29 29 0 0 1 58 0" fill="none" stroke="#f2b63c" stroke-width="7"/>'+
+      '<path d="M30 78 a20 20 0 0 1 40 0" fill="none" stroke="#159e8c" stroke-width="7"/>'+
+      '<path d="M8 84 Q50 76 92 84" fill="none" stroke="#6e4a2f" stroke-width="6" stroke-linecap="round"/>'+
+      '<path d="M24 82 v8M50 80 v9M76 82 v8" stroke="#54331b" stroke-width="5" stroke-linecap="round"/>';
+  }
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">'+s+'</svg>';
+}
+function forestRainbowPic(){
+  return '<svg viewBox="0 0 200 160" role="img" aria-label="彩虹圖片">'+
+    '<ellipse cx="100" cy="146" rx="78" ry="9" fill="#b9dcb4"/>'+
+    '<path d="M24 140 a76 76 0 0 1 152 0" fill="none" stroke="#d94f70" stroke-width="13"/>'+
+    '<path d="M40 140 a60 60 0 0 1 120 0" fill="none" stroke="#f2b63c" stroke-width="13"/>'+
+    '<path d="M56 140 a44 44 0 0 1 88 0" fill="none" stroke="#159e8c" stroke-width="13"/>'+
+    '<path d="M72 140 a28 28 0 0 1 56 0" fill="none" stroke="#2b6ea8" stroke-width="13"/>'+
+    '<path d="M8 144 Q100 132 192 144" fill="none" stroke="#6e4a2f" stroke-width="7" stroke-linecap="round"/></svg>';
+}
+function forestSunPic(){
+  return '<svg viewBox="0 0 200 160" role="img" aria-label="太陽圖片">'+
+    '<ellipse cx="100" cy="146" rx="72" ry="9" fill="#b9dcb4"/>'+
+    '<g stroke="#e9a820" stroke-width="8" stroke-linecap="round">'+
+    '<path d="M100 12 v16M52 34 l11 11M148 34 l-11 11M36 78 h17M147 78 h17"/></g>'+
+    '<circle cx="100" cy="80" r="38" fill="#ffd94d" stroke="#2b2118" stroke-width="3.5"/>'+
+    '<circle cx="87" cy="74" r="4" fill="#2b2118"/><circle cx="113" cy="74" r="4" fill="#2b2118"/>'+
+    '<path d="M86 90 Q100 101 114 90" fill="none" stroke="#2b2118" stroke-width="4" stroke-linecap="round"/></svg>';
+}
+function forestRainPic(){
+  return '<svg viewBox="0 0 200 160" role="img" aria-label="下雨圖片">'+
+    '<ellipse cx="100" cy="148" rx="72" ry="8" fill="#b9dcb4"/>'+
+    '<g fill="#e8ece8" stroke="#2b2118" stroke-width="3.5">'+
+    '<circle cx="72" cy="58" r="27"/><circle cx="108" cy="44" r="33"/><circle cx="136" cy="62" r="24"/></g>'+
+    '<rect x="48" y="56" width="104" height="26" rx="13" fill="#e8ece8"/>'+
+    '<g stroke="#2b6ea8" stroke-width="6" stroke-linecap="round">'+
+    '<path d="M62 96 l-7 20M92 96 l-7 20M122 96 l-7 20M148 96 l-7 20"/></g></svg>';
+}
+function forestStreamPic(){
+  return '<svg viewBox="0 0 200 160" role="img" aria-label="溪水圖片">'+
+    '<path d="M8 20 L62 20 L48 148 L8 148Z" fill="#9aa5a0" stroke="#2b2118" stroke-width="3.5" stroke-linejoin="round"/>'+
+    '<path d="M192 20 L138 20 L152 148 L192 148Z" fill="#7fa8a0" stroke="#2b2118" stroke-width="3.5" stroke-linejoin="round"/>'+
+    '<path d="M82 20 Q104 58 88 94 Q76 120 90 148 L116 148 Q102 116 116 86 Q130 54 112 20Z" fill="#37a8b8"/>'+
+    '<path d="M94 44 q8 7 0 14M104 96 q8 7 0 14" fill="none" stroke="#dff6f8" stroke-width="5" stroke-linecap="round"/></svg>';
+}
+function forestOrangePic(){
+  return '<svg viewBox="0 0 200 160" role="img" aria-label="橘子圖片">'+
+    '<ellipse cx="100" cy="148" rx="62" ry="8" fill="#b9dcb4"/>'+
+    '<circle cx="100" cy="92" r="52" fill="#e9762b" stroke="#2b2118" stroke-width="3.5"/>'+
+    '<path d="M100 42 Q98 28 108 20" fill="none" stroke="#6b4429" stroke-width="6" stroke-linecap="round"/>'+
+    '<path d="M106 30 Q132 12 148 30 Q128 46 106 30Z" fill="#2c9159" stroke="#2b2118" stroke-width="3" stroke-linejoin="round"/>'+
+    '<circle cx="80" cy="76" r="4" fill="#c65a1a"/><circle cx="118" cy="104" r="4" fill="#c65a1a"/>'+
+    '<circle cx="96" cy="120" r="4" fill="#c65a1a"/></svg>';
+}
+function forestBallsHtml(n,cls){
+  var s='<span class="'+cls+'">';
+  for(var i=0;i<n;i++)s+=yarnBall(i);
+  return s+'</span>';
+}
+var FOREST_VOCAB6={
+  1:{word:'qbubu',zh:'帽子',pic:function(){return picSVG8('qbubu');}},
+  2:{word:'alang',zh:'部落',pic:function(){return spotSVG('alang');}},
+  3:{word:'laqi empatas',zh:'學生',pic:function(){return personSVG('laqi');}},
+  4:{word:'matas',zh:'讀書',pic:null},
+  5:{word:'hakaw utux',zh:'彩虹',pic:forestRainbowPic},
+  6:{word:'Yaku',zh:'我',pic:null},
+  7:{word:'sapah',zh:'家',pic:function(){return spotSVG('sapah');}},
+  8:{word:'patas',zh:'書',pic:function(){return picSVG8('patas');}},
+  9:{word:'tuki',zh:'點鐘',pic:null},
+  10:{word:'ppatas',zh:'筆',pic:function(){return picSVG8('ppatas');}},
+  11:{word:'dgiyaq',zh:'山',pic:function(){return spotSVG('dgiyaq');}},
+  12:{word:'bunga',zh:'地瓜',pic:function(){return picSVG8('bunga');}},
+  13:{word:'ngiyaw',zh:'貓',pic:function(){return animalSVG('ngiyaw');}},
+  14:{word:'tama',zh:'爸爸',pic:function(){return personSVG('tama');}},
+  15:{word:'karat',zh:'天氣',pic:null}
+};
+var FOREST_VOCAB7={
+  1:{word:'Mkuung',zh:'天黑',pic:null},
+  2:{word:'hidaw',zh:'太陽',pic:forestSunPic},
+  3:{word:'bgihur paru',zh:'颱風',pic:null},
+  4:{word:'Qmuyux',zh:'下雨',pic:forestRainPic},
+  5:{word:'Msuwal',zh:'雨停',pic:null},
+  6:{word:'Jiyax sngayan',zh:'星期天',pic:null},
+  7:{word:'Mtalux',zh:'熱',pic:null},
+  8:{word:'kskuy',zh:'冷',pic:null},
+  9:{word:'quyux',zh:'雨',pic:forestRainPic},
+  10:{word:'bgihur',zh:'風',pic:null},
+  11:{word:'Rbagan',zh:'夏天',pic:null},
+  12:{word:'Rbagan',zh:'夏天',pic:null},
+  13:{word:'qsiya ayug',zh:'溪水',pic:forestStreamPic},
+  14:{word:'mami',zh:'橘子',pic:forestOrangePic},
+  15:{word:'Misan',zh:'冬天',pic:null}
+};
+function forestTextNote(){
+  return '這個詞沒有適合的圖片，不硬配圖：看文字卡、聽發音、跟著念。';
+}
+function buildForestMissions(){
+  var missions=[];
+  /* 1 苧麻園：greeting dialogue */
+  (function(){
+    var item=forestPick(QUESTIONS);
+    missions.push({
+      vocab:{word:item.q,zh:item.qZh,pic:null,audio:lv1Audio(item.n,'a'),
+        audioLabel:'聽這句話',note:forestTextNote(),
+        distractors:forestDistractors(QUESTIONS.map(function(q){return q.q;}),item.q,2)},
+      quiz:{kind:'choice',speaker:'長輩對你說',revealText:item.q,revealZh:item.qZh,
+        listenAudio:lv1Audio(item.n,'a'),listenLabel:'聽發音',
+        options:item.opts.map(function(t){return {label:t,correct:t===item.ans};}),
+        followAudio:lv1Audio(item.n,'b'),followLabel:'跟讀回答',
+        praise:'答對了！「'+item.ans+'」是「'+item.ansZh+'」跟著念一次吧！',
+        hint:'差一點！長輩說的是「'+item.qZh+'」，再聽一次，選選看。'}
+    });
+  })();
+  /* 2 線團：counting */
+  (function(){
+    var item=forestPick(COUNT_QUESTIONS);
+    missions.push({
+      vocab:{word:item.word,zh:item.wordZh,pic:forestBallsHtml(item.n,'vocab-balls'),
+        audio:lv2Word(item.id),audioLabel:'聽單詞發音',
+        note:'數一數圖卡上的線團：'+item.word+' 是「'+item.wordZh+'」。',
+        distractors:forestDistractors(COUNT_QUESTIONS.map(function(q){return q.word;}),item.word,2)},
+      quiz:{kind:'choice',grid:true,speaker:'數一數線團',revealText:item.s,revealZh:item.sZh,
+        listenAudio:lv2Sentence(item.id),listenLabel:'聽發音',
+        options:item.opts.map(function(num){
+          return {label:String(num),correct:num===item.n,
+            html:'<span class="opt-num">'+num+'</span>'+forestBallsHtml(num,'opt-balls')};
+        }),
+        followAudio:lv2Word(item.id),followLabel:'跟讀「'+item.word+'」',
+        praise:'答對了！'+item.word+' 是「'+item.wordZh+'」，跟著念一次吧！',
+        hint:'差一點！再聽一次，數數線團選選看。'}
+    });
+  })();
+  /* 3 家人 */
+  (function(){
+    var item=forestPick(FAMILY_QUESTIONS),member=MEMBERS[item.target];
+    missions.push({
+      vocab:{word:member.word,zh:member.zh,pic:personSVG(item.target),
+        audio:lv3Word(item.id),audioLabel:'聽單詞發音',note:'',
+        distractors:item.opts.filter(function(k){return k!==item.target;})
+          .map(function(k){return MEMBERS[k].word;})},
+      quiz:{kind:'choice',grid:true,speaker:'聽聽說的是哪一位家人',
+        revealText:item.a,revealZh:item.aZh,
+        listenAudio:lv3Sentence(item.id),listenLabel:'聽發音',
+        options:item.opts.map(function(k){
+          return {label:MEMBERS[k].zh,correct:k===item.target,
+            html:personSVG(k)+'<span class="opt-zh">'+MEMBERS[k].zh+'</span>'};
+        }),
+        followAudio:lv3Word(item.id),followLabel:'跟讀「'+member.word+'」',
+        praise:'答對了！這是 '+member.word+'（'+member.zh+'），跟著念一次吧！',
+        hint:'差一點！再聽一次，想想句子裡說的是哪一位家人。'}
+    });
+  })();
+  /* 4 溪谷：places */
+  (function(){
+    var item=forestPick(TREASURE_QUESTIONS);
+    var pic=null;
+    if(SPOTS[item.follow])pic=spotSVG(item.follow);
+    else if(item.follow==='bubu'||item.follow==='payi')pic=personSVG(item.follow);
+    else if(item.follow==='patas')pic=picSVG8('patas');
+    missions.push({
+      vocab:{word:item.follow,zh:item.followZh,pic:pic,
+        audio:lv4Word(item.id),audioLabel:'聽單詞發音',
+        note:pic?'':forestTextNote(),
+        distractors:forestDistractors(TREASURE_QUESTIONS.map(function(q){return q.follow;}),item.follow,2)},
+      quiz:{kind:'choice',grid:true,speaker:'長輩說的是哪一個地方',
+        revealText:item.a,revealZh:item.aZh,
+        listenAudio:lv4Sentence(item.id),listenLabel:'聽發音',
+        options:item.opts.map(function(k){
+          return {label:SPOTS[k].zh,correct:k===item.target,
+            html:spotSVG(k)+'<span class="opt-zh">'+SPOTS[k].zh+'</span>'};
+        }),
+        followAudio:lv4Word(item.id),followLabel:'跟讀「'+item.follow+'」',
+        praise:item.praise+'「'+item.follow+'」是「'+item.followZh+'」，跟著念一次吧！',
+        hint:'差一點！再聽一次，想想長輩說的是哪一個地方。'}
+    });
+  })();
+  /* 5 靈鳥：animal judge */
+  (function(){
+    var item=forestPick(ANIMAL_QUESTIONS);
+    missions.push({
+      vocab:{word:item.word,zh:item.wordZh,pic:animalSVG(item.word),
+        audio:lv5Word(item.id),audioLabel:'聽單詞發音',note:'',
+        distractors:forestDistractors(ANIMAL_QUESTIONS.map(function(q){return q.word;}),item.word,2)},
+      quiz:{kind:'choice',grid:true,speaker:'sisil 停下來看你',
+        revealText:item.s,revealZh:'句子說的動物，和圖片一樣嗎？',
+        pic:animalSVG(item.pic),picZh:item.picZh,
+        listenAudio:lv5Sentence(item.id),listenLabel:'聽發音',
+        options:[{label:'對',correct:item.match===true,html:'<span class="opt-num">✓</span><span class="opt-zh">對</span>'},
+                 {label:'不對',correct:item.match===false,html:'<span class="opt-num">✕</span><span class="opt-zh">不對</span>'}],
+        followAudio:lv5Word(item.id),followLabel:'跟讀「'+item.word+'」',
+        praise:item.praise+'「'+item.word+'」是「'+item.wordZh+'」，跟著念一次吧！',
+        hint:'差一點！再聽一次，想想句子裡的動物和圖片一樣嗎？'}
+    });
+  })();
+  /* 6 織布機：weave the sentence in order */
+  (function(){
+    var item=forestPick(WEAVE_QUESTIONS),v=FOREST_VOCAB6[item.id];
+    var pool=Object.keys(FOREST_VOCAB6).map(function(k){return FOREST_VOCAB6[k].word;});
+    missions.push({
+      vocab:{word:v.word,zh:v.zh,pic:v.pic?v.pic():null,
+        audio:lv6Sentence(item.id),audioLabel:'聽整句話',
+        note:(v.pic?'':'這個詞沒有適合的圖片，不硬配圖。')+'聽整句話，找找「'+v.word+'」在哪裡。',
+        distractors:forestDistractors(pool,v.word,2)},
+      quiz:{kind:'order',speaker:'織布機前・織句大師',revealText:item.s,revealZh:item.sZh,
+        listenAudio:lv6Sentence(item.id),listenLabel:'聽整句話',words:item.words,
+        followAudio:lv6Sentence(item.id),followLabel:'跟讀整句',
+        praise:item.praise+'跟著念一次吧！',
+        hint:'順序還差一點，不扣分。點織布機上的詞卡退回，再排一次。'}
+    });
+  })();
+  /* 7 口簧琴：weather / season sentences, read-aloud level */
+  (function(){
+    var item=forestPick(READ_QUESTIONS),v=FOREST_VOCAB7[item.id];
+    var pool=Object.keys(FOREST_VOCAB7).map(function(k){return FOREST_VOCAB7[k].word;});
+    missions.push({
+      vocab:{word:v.word,zh:v.zh,pic:v.pic?v.pic():null,
+        audio:lv7Sentence(item.id),audioLabel:'聽整句話',
+        note:(v.pic?'':'這個詞沒有適合的圖片，不硬配圖。')+'靜下心來聽，找找「'+v.word+'」在哪裡。',
+        distractors:forestDistractors(pool,v.word,2)},
+      quiz:{kind:'choice',speaker:'文化織屋・聽聽看',revealText:item.s,revealZh:'',
+        listenAudio:lv7Sentence(item.id),listenLabel:'聽長輩唸',
+        options:shuffled([item.sZh].concat(forestDistractors(
+          READ_QUESTIONS.map(function(q){return q.sZh;}),item.sZh,2)))
+          .map(function(zh){return {label:zh,correct:zh===item.sZh};}),
+        followAudio:lv7Sentence(item.id),followLabel:'跟讀這句',
+        praise:'答對了！「'+item.s+'」是「'+item.sZh+'」大聲跟著唸一次吧！',
+        hint:'差一點！再聽一次，想想這句在說什麼天氣或季節。'}
+    });
+  })();
+  /* 8 菱形織紋：mock-exam picture questions */
+  (function(){
+    var pics=EXAM_BANK.filter(function(q){return q.type==='pic';});
+    var item=forestPick(pics),ans=item.opts[item.ans];
+    missions.push({
+      vocab:{word:ans.word,zh:ans.zh,pic:picSVG8(ans.pic),
+        audio:item.audio,audioLabel:'聽這句話',note:'',
+        distractors:item.opts.filter(function(o){return o!==ans;})
+          .map(function(o){return o.word;})},
+      quiz:{kind:'choice',grid:true,speaker:'菱形織紋・聽句子選圖片',
+        revealText:item.s,revealZh:item.sZh,
+        listenAudio:item.audio,listenLabel:'聽發音',
+        options:item.opts.map(function(o){
+          return {label:o.zh,correct:o===ans,
+            html:picSVG8(o.pic)+'<span class="opt-zh">'+o.zh+'</span>'};
+        }),
+        followAudio:item.audio,followLabel:'跟讀這句',
+        praise:'答對了！這是 '+ans.word+'（'+ans.zh+'），跟著念一次吧！',
+        hint:'差一點！再聽一次，看圖選選看。'}
+    });
+  })();
+  /* 9 彩虹橋：one mission from the rainbow-bridge journey */
+  (function(){
+    var station=forestPick(MISSION_BANK9),item=forestPick(station);
+    var options;
+    if(item.type==='number'){
+      options=item.opts.map(function(num){
+        return {label:num+' '+item.unit,correct:num===item.ans,
+          html:'<span class="opt-num">'+num+'</span><span class="opt-zh">'+item.unit+'</span>'};
+      });
+    }else if(item.type==='family'){
+      options=item.opts.map(function(k){
+        return {label:MEMBERS[k].zh,correct:k===item.ans,
+          html:personSVG(k)+'<span class="opt-zh">'+MEMBERS[k].zh+'</span>'};
+      });
+    }else if(item.type==='spot'){
+      options=item.opts.map(function(k){
+        return {label:SPOTS[k].zh,correct:k===item.ans,
+          html:spotSVG(k)+'<span class="opt-zh">'+SPOTS[k].zh+'</span>'};
+      });
+    }else if(item.type==='judge'){
+      options=[{label:'對',correct:item.ans===true,html:'<span class="opt-num">✓</span><span class="opt-zh">對</span>'},
+               {label:'不對',correct:item.ans===false,html:'<span class="opt-num">✕</span><span class="opt-zh">不對</span>'}];
+    }else{
+      options=item.opts.map(function(t){return {label:t,correct:t===item.ans};});
+    }
+    missions.push({
+      vocab:{word:'hakaw utux',zh:'彩虹',pic:forestRainbowPic(),
+        audio:lv6Sentence(5),audioLabel:'聽整句話',
+        note:'彩虹橋以敬重的心記得，遵循 Gaya，在祖靈 utux rudan 守護下學習族語。',
+        distractors:['alang','sapah']},
+      quiz:{kind:'choice',grid:item.type!=='text',
+        speaker:item.speaker+'・'+item.station,
+        revealText:item.q,revealZh:item.type==='judge'?'句子說的動物，和圖片一樣嗎？':item.qZh,
+        pic:item.type==='judge'?animalSVG(item.pic):null,
+        picZh:item.type==='judge'?item.picZh:'',
+        listenAudio:item.qAudio,listenLabel:'聽發音',options:options,
+        followAudio:item.aAudio,followLabel:item.followLabel,
+        praise:item.praise+'跟著念一次吧！',hint:item.hint}
+    });
+  })();
+  return missions;
+}
+function forestHeroName(){return forestKind==='weaver'?'織女':'獵人';}
+function renderForestHeroArt(){
+  ensureForest3D();
+  if(hero3D&&hero3DKind!==forestKind){
+    forestGroup.remove(hero3D.group);hero3D=null;
+  }
+  if(!hero3D){
+    hero3D=buildFigure3D(heroFigureOpts(forestKind||'hunter'));
+    hero3DKind=forestKind||'hunter';
+    forestGroup.add(hero3D.group);
+  }
+  hero3D.group.visible=!!forestKind;
+  placeForestHero();
+}
+function placeForestHero(){
+  if(!hero3D)return;
+  hero3D.group.position.set(heroPos.x,FOREST_GROUND_Y+heroBobF,heroPos.z);
+  hero3D.group.rotation.y=heroAngleF;
+  hero3D.group.rotation.z=heroMovingF&&!reduced?Math.sin(heroPhaseF)*0.045:0;
+  var sw=reduced?0:heroSwingF;
+  hero3D.legL.rotation.x=sw;hero3D.legR.rotation.x=-sw;
+  hero3D.armL.rotation.x=-sw*0.75;hero3D.armR.rotation.x=sw*0.75;
+}
+function buildForestTargets(){
+  forestTargetsEl.innerHTML='';
+  FOREST_SPOTS.forEach(function(spot,i){
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='forest-target off';
+    btn.setAttribute('aria-label','走到'+spot.label);
+    btn.innerHTML='<span class="ft-icon">'+forestIcon(spot.icon)+'</span>'+
+      '<span class="ft-label">'+spot.label+'</span>';
+    btn.addEventListener('click',function(){
+      if(forestPhase!=='walk')return;
+      walkForestRoute(i);
+    });
+    forestTargetsEl.appendChild(btn);
+  });
+}
+function renderForestTargets(){
+  Array.prototype.forEach.call(forestTargetsEl.children,function(btn,i){
+    btn.classList.toggle('done',!!forestDone[i]);
+    btn.classList.toggle('current',i===forestCurrent&&!forestDone[i]);
+  });
+  Array.prototype.forEach.call(forestStampsEl.children,function(d,i){
+    d.className=forestDone[i]?'on':(i===forestCurrent?'now':'');
+  });
+  forestMarkers.forEach(function(mk,i){
+    var col=forestDone[i]?0x159e8c:(i===forestCurrent?0xc1272d:0xc9a24d);
+    mk.ring.material.color.setHex(col);
+    mk.ring.material.emissive.setHex(col);
+    mk.ring.material.emissiveIntensity=i===forestCurrent?0.55:0.22;
+    mk.disc.material.color.setHex(col);
+    mk.disc.material.opacity=i===forestCurrent?0.3:0.15;
+    mk.outer.material.color.setHex(col);
+    mk.outer.material.emissive.setHex(col);
+    mk.outer.material.emissiveIntensity=i===forestCurrent?0.55:0.28;
+    var sc=i===forestCurrent?1.2:0.92;
+    mk.dia.scale.set(sc,sc,sc);
+  });
+}
+function updateForestBanner(){
+  if(forestCurrent>=9){
+    forestBannerKicker.textContent='森林闖關・完成了';
+    forestBannerMission.innerHTML='九個目標都找到了！';
+    forestBannerHint.textContent='跟著 sisil 走遍編織島，把學會的族語帶回家。';
+    forestAutoBtn.hidden=true;
+    return;
+  }
+  var spot=FOREST_SPOTS[forestCurrent];
+  forestBannerKicker.textContent='森林闖關・任務 '+(forestCurrent+1)+' / 9';
+  forestBannerMission.innerHTML='去找<b>'+escHtml(spot.find)+'</b>！';
+  forestBannerHint.textContent='點地面走過去，拖曳轉鏡頭。找到先學單詞，再答一題。';
+  forestAutoBtn.hidden=forestPhase!=='walk';
+  forestAutoBtn.textContent='跟著 sisil 去找'+spot.find;
+}
+function forestToast(msg){
+  forestToastEl.textContent=msg;
+  forestToastEl.classList.add('show');
+  clearTimeout(forestToastTimer);
+  forestToastTimer=setTimeout(function(){forestToastEl.classList.remove('show');},2600);
+}
+function walkForestTo(x,z,missionIdx){
+  walkQueueF=[{x:x,z:z}];
+  pendingMissionF=(typeof missionIdx==='number')?missionIdx:null;
+  if(reduced)finishWalkForest();
+}
+function walkForestRoute(missionIdx){
+  var targetIdx=FOREST_SPOTS[missionIdx].routeIdx;
+  var nearest=0,best=1e9;
+  FOREST_ROUTE.forEach(function(node,i){
+    var d=Math.hypot(heroPos.x-node[0],heroPos.z-node[1]);
+    if(d<best){best=d;nearest=i;}
+  });
+  walkQueueF=[];
+  var step=targetIdx>=nearest?1:-1;
+  for(var i=nearest;i!==targetIdx;i+=step){
+    walkQueueF.push({x:FOREST_ROUTE[i+step][0],z:FOREST_ROUTE[i+step][1]});
+  }
+  if(!walkQueueF.length){
+    walkQueueF.push({x:FOREST_SPOTS[missionIdx].ax,z:FOREST_SPOTS[missionIdx].az});
+  }
+  pendingMissionF=missionIdx;
+  if(reduced)finishWalkForest();
+}
+function finishWalkForest(){
+  if(walkQueueF.length){
+    var last=walkQueueF[walkQueueF.length-1];
+    heroPos.x=last.x;heroPos.z=last.z;walkQueueF=[];
+  }
+  heroSwingF=0;heroBobF=0;heroMovingF=false;
+  heroAngleF=heroTargetAngleF;
+  placeForestHero();
+  arriveForest();
+}
+function arriveForest(){
+  if(pendingMissionF===null)return;
+  var i=pendingMissionF;pendingMissionF=null;
+  if(forestPhase!=='walk')return;
+  if(i===forestCurrent&&!forestDone[i]){openForestMission(i);return;}
+  if(forestDone[i])forestToast('「'+FOREST_SPOTS[i].find+'」已經找到了，菱形印記在這裡。');
+  else forestToast('先找「'+FOREST_SPOTS[forestCurrent].find+'」，sisil 在前面引路。');
+}
+function forestFrame(ts){
+  if(!forestActive){forestRaf=0;forestLast=0;return;}
+  var dt=forestLast?Math.min((ts-forestLast)/1000,0.05):0;
+  forestLast=ts;
+  var moving=false;
+  if(forestPhase==='walk'&&dt>0){
+    var ix=0,iz=0;
+    if(keysF.left)ix-=1;
+    if(keysF.right)ix+=1;
+    if(keysF.up)iz-=1;
+    if(keysF.down)iz+=1;
+    var speed=3.7;
+    if(ix||iz){
+      walkQueueF=[];pendingMissionF=null;
+      var fwdX=-Math.sin(camYawF),fwdZ=-Math.cos(camYawF);
+      var rightX=Math.cos(camYawF),rightZ=-Math.sin(camYawF);
+      var mx=fwdX*(-iz)+rightX*ix,mz=fwdZ*(-iz)+rightZ*ix;
+      var ml=Math.hypot(mx,mz)||1;
+      heroPos.x+=mx/ml*speed*dt;heroPos.z+=mz/ml*speed*dt;
+      heroTargetAngleF=Math.atan2(mx,mz);
+      moving=true;
+    }else if(walkQueueF.length){
+      var target=walkQueueF[0];
+      var tx=target.x-heroPos.x,tz=target.z-heroPos.z;
+      var dist=Math.hypot(tx,tz);
+      if(dist<0.16){
+        walkQueueF.shift();
+        if(!walkQueueF.length){
+          heroSwingF=0;heroBobF=0;heroMovingF=false;placeForestHero();
+          arriveForest();
+        }
+      }else{
+        var stepLen=Math.min(dist,speed*dt);
+        heroPos.x+=tx/dist*stepLen;heroPos.z+=tz/dist*stepLen;
+        heroTargetAngleF=Math.atan2(tx,tz);
+        moving=true;
+      }
+    }
+    collideForest();
+    heroAngleF=angleLerpF(heroAngleF,heroTargetAngleF,Math.min(1,dt*9));
+    heroMovingF=moving;
+    if(moving){
+      heroPhaseF+=dt*10.5;
+      heroSwingF=reduced?0:Math.sin(heroPhaseF)*0.62;
+      heroBobF=reduced?0:Math.abs(Math.sin(heroPhaseF))*0.055;
+      if(forestSuppress&&forestSuppressSpot>=0){
+        var sp=FOREST_SPOTS[forestSuppressSpot];
+        if(Math.hypot(heroPos.x-sp.ax,heroPos.z-sp.az)>2.3)forestSuppress=false;
+      }
+      if(!forestSuppress&&forestCurrent<9&&!forestDone[forestCurrent]){
+        var cur=FOREST_SPOTS[forestCurrent];
+        if(Math.hypot(heroPos.x-cur.ax,heroPos.z-cur.az)<1.12){
+          walkQueueF=[];pendingMissionF=null;keysF={};
+          heroSwingF=0;heroBobF=0;heroMovingF=false;placeForestHero();
+          openForestMission(forestCurrent);
+        }
+      }
+    }else{
+      heroSwingF*=Math.max(0,1-dt*9);
+      if(Math.abs(heroSwingF)<0.02)heroSwingF=0;
+      heroBobF=reduced?0:Math.sin(ts/1000*2.1)*0.016;
+    }
+    placeForestHero();
+  }
+  forestRaf=requestAnimationFrame(forestFrame);
+}
+function ensureForestLoop(){
+  if(!forestRaf){forestLast=0;forestRaf=requestAnimationFrame(forestFrame);}
+}
+function openForestCard(){
+  forestOverlayEl.classList.add('open');
+  forestCardEl.scrollTop=0;
+}
+function closeForestCard(){
+  stopAudio();
+  forestOverlayEl.classList.remove('open');
+  if(forestPhase==='card'||forestPhase==='pick'){
+    forestPhase=forestKind?'walk':'pick';
+    if(!forestKind){showForestPick();return;}
+  }
+  updateForestBanner();
+}
+function forestCardHead(i,title){
+  return '<div class="game-head"><h2><span class="lv">任務 '+(i+1)+'</span>'+escHtml(title)+'</h2>'+
+    '<button class="close-btn" id="forestCardClose" type="button" aria-label="先回島上">✕</button></div>';
+}
+function bindForestCardClose(i){
+  var btn=document.getElementById('forestCardClose');
+  if(btn)btn.addEventListener('click',function(){
+    forestSuppress=true;forestSuppressSpot=i;
+    closeForestCard();
+    forestToast('先在島上走走，準備好再走到「'+FOREST_SPOTS[i].find+'」旁邊。');
+  });
+}
+function aimForestCamera(){
+  var spot=FOREST_SPOTS[Math.min(forestCurrent,8)];
+  var dx=spot.ax-heroPos.x,dz=spot.az-heroPos.z;
+  if(Math.hypot(dx,dz)>0.01){
+    heroTargetAngleF=Math.atan2(dx,dz);
+    camYawF=Math.atan2(-dx,-dz);
+  }
+}
+function showForestPick(){
+  forestPhase='pick';
+  if(hero3D)hero3D.group.visible=false;
+  forestAutoBtn.hidden=true;forestSwapBtn.hidden=true;forestDpadEl.hidden=true;
+  forestBannerKicker.textContent='森林闖關';
+  forestBannerMission.textContent='選一位夥伴';
+  forestBannerHint.textContent='獵人或織女會在 3D 島上走動，鏡頭跟著他，依 sisil 的指令去找目標。';
+  function pickCard(kind,name,desc){
+    return '<button class="char-card forest-pick" type="button" data-kind="'+kind+'">'+
+      '<span class="char-art"><svg viewBox="-58 -142 116 148" aria-hidden="true">'+
+      charMarkup9(kind)+'</svg></span>'+
+      '<span class="char-name">'+name+'</span>'+
+      '<span class="char-desc">'+desc+'</span></button>';
+  }
+  forestCardEl.innerHTML=
+    '<div class="game-head"><h2><span class="lv">森林闖關</span>在 3D 編織島上走</h2>'+
+    '<button class="close-btn" id="forestPickClose" type="button" aria-label="回封面">✕</button></div>'+
+    '<p class="intro-text">選一位夥伴，跟著 <b>sisil</b> 的指令在島上找九個目標：苧麻、線團、家人、溪谷、靈鳥、織布機、口簧琴、菱形織紋、彩虹橋。<br>'+
+    '找到目標，先學一個<b>單詞</b>（有適合圖片的用圖卡，沒有的用文字卡加發音），再答一題，集滿九個菱形印記。</p>'+
+    '<div class="char-pick" role="radiogroup" aria-label="選擇角色">'+
+    pickCard('hunter','獵人','背著織紋背袋，熟悉山林小路')+
+    pickCard('weaver','織女','抱著織布與毛線，記得每一道織紋')+
+    '</div>'+
+    '<p class="walk-how">走法：點地面或目標，夥伴就會走過去，鏡頭跟著他；拖曳畫面可以轉鏡頭，也可以按住方向鍵，或按「跟著 sisil 走」。</p>';
+  openForestCard();
+  document.getElementById('forestPickClose').addEventListener('click',exitForest);
+  Array.prototype.forEach.call(forestCardEl.querySelectorAll('.forest-pick'),function(btn){
+    btn.addEventListener('click',function(){
+      forestKind=btn.getAttribute('data-kind');
+      heroKind9=forestKind;refreshPick9();refreshHero9();
+      renderForestHeroArt();
+      aimForestCamera();heroAngleF=heroTargetAngleF;placeForestHero();
+      forestSwapBtn.hidden=false;forestDpadEl.hidden=false;
+      forestPhase='walk';
+      forestOverlayEl.classList.remove('open');
+      renderForestTargets();updateForestBanner();
+      forestToast(forestHeroName()+'出發了！先去找「'+FOREST_SPOTS[forestCurrent].find+'」。');
+    });
+  });
+}
+function startForestRun(){
+  forestMissions=buildForestMissions();
+  forestCurrent=0;forestDone=[false,false,false,false,false,false,false,false,false];
+  heroPos={x:FOREST_START.x,z:FOREST_START.z};
+  walkQueueF=[];pendingMissionF=null;keysF={};heroSwingF=0;heroBobF=0;
+  forestSuppress=false;forestSuppressSpot=-1;
+  buildForestTargets();renderForestTargets();
+  if(forestKind){
+    renderForestHeroArt();
+    aimForestCamera();heroAngleF=heroTargetAngleF;placeForestHero();
+    forestSwapBtn.hidden=false;forestDpadEl.hidden=false;
+    forestPhase='walk';
+    updateForestBanner();
+  }else{
+    showForestPick();
+  }
+}
+function enterForest(){
+  ensureForest3D();
+  forestGroup.visible=true;
+  camDistF=window.innerWidth<640?12.5:10;
+  forestActive=true;
+  document.body.classList.add('forest');
+  forestEl.classList.add('open');
+  azT=0;polT=.34;
+  distT=window.innerWidth<640?24.5:(window.innerWidth<1100?20:17.5);
+  if(!forestKind&&heroKind9)forestKind=heroKind9;
+  if(!forestStarted||forestCurrent>=9){
+    forestStarted=true;
+    startForestRun();
+  }else{
+    buildForestTargets();renderForestTargets();
+    if(forestKind){
+      renderForestHeroArt();
+      aimForestCamera();
+      forestSwapBtn.hidden=false;forestDpadEl.hidden=false;
+      forestPhase='walk';
+      updateForestBanner();
+    }else showForestPick();
+  }
+  ensureForestLoop();
+}
+function exitForest(){
+  stopAudio();
+  forestActive=false;
+  forestOverlayEl.classList.remove('open');
+  forestEl.classList.remove('open');
+  document.body.classList.remove('forest');
+  if(forestGroup)forestGroup.visible=false;
+  forestGuideArrowEl.classList.remove('show');
+  walkQueueF=[];pendingMissionF=null;keysF={};
+  azT=0;polT=.34;
+  distT=window.innerWidth<640?24.5:(window.innerWidth<1100?20:17.5);
+}
+function forestListenRow(listenId,listenLabel,followId,followLabel){
+  return '<div class="listen-row">'+
+    '<button class="listen-btn" id="'+listenId+'" type="button">'+SPEAKER_SVG+
+    '<span>'+escHtml(listenLabel)+'</span></button>'+
+    (followId?'<button class="listen-btn follow-btn" id="'+followId+'" type="button" hidden>'+
+      SPEAKER_SVG+'<span>'+escHtml(followLabel)+'</span></button>':'')+
+    '</div>';
+}
+function openForestMission(i){
+  forestPhase='card';
+  walkQueueF=[];pendingMissionF=null;keysF={};
+  heroSwingF=0;heroBobF=0;heroMovingF=false;placeForestHero();
+  forestAutoBtn.hidden=true;
+  var spot=FOREST_SPOTS[i],mission=forestMissions[i],v=mission.vocab;
+  warmAudio(v.audio);warmAudio(mission.quiz.listenAudio);warmAudio(mission.quiz.followAudio);
+  forestCardEl.innerHTML=
+    forestCardHead(i,'找到'+spot.find+'了！')+
+    '<span class="forest-step-tag">第一步・學單詞'+(v.pic?'（圖卡）':'（文字卡）')+'</span>'+
+    '<div class="vocab-card">'+
+    (v.pic?'<div class="vocab-pic">'+v.pic+'</div>':'')+
+    '<div class="vocab-word">'+escHtml(v.word)+'</div>'+
+    '<div class="vocab-zh">'+escHtml(v.zh)+'</div>'+
+    (v.note?'<div class="vocab-note">'+escHtml(v.note)+'</div>':'')+
+    '</div>'+
+    forestListenRow('forestVocabListen',v.audioLabel,null,'')+
+    '<div class="feedback" id="forestFeedback" aria-live="polite">先點「'+escHtml(v.audioLabel)+'」，聽聽看，跟著念一次。</div>'+
+    '<div class="game-actions"><button class="btn primary" id="forestVocabGo" type="button">我學好了，來練習</button></div>';
+  openForestCard();
+  bindForestCardClose(i);
+  var fb=document.getElementById('forestFeedback');
+  var listenBtnF=document.getElementById('forestVocabListen');
+  listenBtnF.addEventListener('click',function(){
+    playAudio(v.audio,null,listenBtnF,fb);
+  });
+  document.getElementById('forestVocabGo').addEventListener('click',function(){
+    showForestVocabPractice(i);
+  });
+}
+function showForestVocabPractice(i){
+  var spot=FOREST_SPOTS[i],v=forestMissions[i].vocab,heard=false,answered=false;
+  forestCardEl.innerHTML=
+    forestCardHead(i,'單詞練習')+
+    '<span class="forest-step-tag">第一步・聽發音選單詞</span>'+
+    '<div class="vocab-card">'+
+    (v.pic?'<div class="vocab-pic">'+v.pic+'</div>'+
+      '<div class="vocab-zh">'+escHtml(v.zh)+'</div>'
+      :'<div class="vocab-zh" style="font-size:26px">'+escHtml(v.zh)+'</div>'+
+      '<div class="vocab-note">沒有適合的圖片，用文字卡練習：聽發音，選正確的單詞。</div>')+
+    '</div>'+
+    forestListenRow('forestVocabListen2',v.audioLabel,null,'')+
+    '<div class="options" id="forestVocabOpts"></div>'+
+    '<div class="feedback" id="forestFeedback" aria-live="polite"></div>'+
+    '<div class="game-actions"><button class="btn primary" id="forestQuizGo" type="button" hidden>下一步・答題</button></div>';
+  forestCardEl.scrollTop=0;
+  bindForestCardClose(i);
+  var fb=document.getElementById('forestFeedback');
+  var listenBtnF=document.getElementById('forestVocabListen2');
+  listenBtnF.addEventListener('click',function(){
+    heard=true;
+    playAudio(v.audio,null,listenBtnF,fb);
+  });
+  var optsEl=document.getElementById('forestVocabOpts');
+  shuffled([v.word].concat(v.distractors)).forEach(function(word){
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='opt';
+    btn.innerHTML='<span class="mark"></span><span></span>';
+    btn.lastChild.textContent=word;
+    btn.addEventListener('click',function(){
+      if(answered)return;
+      if(!heard){
+        fb.className='feedback hint';
+        fb.textContent='先點「'+v.audioLabel+'」，聽聽看是哪一個單詞。';
+        return;
+      }
+      if(word===v.word){
+        answered=true;
+        btn.classList.add('right');
+        Array.prototype.forEach.call(optsEl.children,function(b){b.disabled=true;});
+        fb.className='feedback good';
+        fb.textContent='答對了！「'+v.word+'」是「'+v.zh+'」，跟著念一次吧！';
+        document.getElementById('forestQuizGo').hidden=false;
+        playAudio(v.audio,null,listenBtnF,fb);
+      }else{
+        btn.classList.add('wrong','shake');btn.disabled=true;
+        setTimeout(function(){btn.classList.remove('shake');},450);
+        fb.className='feedback hint';
+        fb.textContent='差一點！再聽一次，想想'+(v.pic?'圖卡':'意思')+'，選選看。';
+      }
+    });
+    optsEl.appendChild(btn);
+  });
+  document.getElementById('forestQuizGo').addEventListener('click',function(){
+    showForestQuiz(i);
+  });
+}
+function finishForestMission(i,fb,nextBtn){
+  forestDone[i]=true;
+  forestCurrent=i+1;
+  renderForestTargets();
+  nextBtn.hidden=false;
+  nextBtn.textContent=i>=8?'看完成卡':'繼續找下一個';
+}
+function showForestQuiz(i){
+  var quiz=forestMissions[i].quiz,heard=false,answered=false;
+  var isOrder=quiz.kind==='order';
+  forestCardEl.innerHTML=
+    forestCardHead(i,FOREST_SPOTS[i].label.replace(/^\d+ /,''))+
+    '<span class="forest-step-tag quiz">第二步・答題</span>'+
+    '<div class="bubble"><div class="speaker">'+escHtml(quiz.speaker)+'</div>'+
+    '<div class="q-text" id="forestQText">先聽聽看…</div>'+
+    '<div class="q-zh" id="forestQZh"></div></div>'+
+    (quiz.pic?'<div class="forest-q-pic">'+quiz.pic+'</div>'+
+      '<div class="vocab-zh" style="text-align:center">圖片：'+escHtml(quiz.picZh)+'</div>':'')+
+    forestListenRow('forestQuizListen',quiz.listenLabel,'forestQuizFollow',quiz.followLabel)+
+    (isOrder
+      ?'<div class="forest-order-loom" id="forestLoom" aria-label="織布機"></div>'+
+       '<div class="forest-order-bank" id="forestBank"></div>'
+      :'<div class="'+(quiz.grid?'forest-opts':'options')+'" id="forestQuizOpts"'+
+       (quiz.options.length===2?' style="grid-template-columns:repeat(2,1fr)"':'')+'></div>')+
+    '<div class="feedback" id="forestFeedback" aria-live="polite"></div>'+
+    '<div class="game-actions"><button class="btn primary" id="forestNext" type="button" hidden></button></div>';
+  forestCardEl.scrollTop=0;
+  bindForestCardClose(i);
+  var fb=document.getElementById('forestFeedback');
+  var qText=document.getElementById('forestQText');
+  var qZh=document.getElementById('forestQZh');
+  var listenBtnF=document.getElementById('forestQuizListen');
+  var followBtnF=document.getElementById('forestQuizFollow');
+  var nextBtn=document.getElementById('forestNext');
+  listenBtnF.addEventListener('click',function(){
+    heard=true;
+    qText.textContent=quiz.revealText;
+    qZh.textContent=quiz.revealZh||'';
+    listenBtnF.querySelector('span').textContent='再聽一次';
+    playAudio(quiz.listenAudio,null,listenBtnF,fb);
+  });
+  followBtnF.addEventListener('click',function(){
+    playAudio(quiz.followAudio,null,followBtnF,fb);
+  });
+  function quizRight(){
+    answered=true;
+    qText.textContent=quiz.revealText;
+    qZh.textContent=quiz.revealZh||'';
+    fb.className='feedback good';
+    fb.textContent=quiz.praise;
+    followBtnF.hidden=false;
+    finishForestMission(i,fb,nextBtn);
+    playAudio(quiz.followAudio,null,followBtnF,fb);
+  }
+  if(isOrder){
+    var placed=[];
+    var order=shuffled(quiz.words.map(function(w,idx){return idx;}));
+    var loomEl=document.getElementById('forestLoom');
+    var bankEl=document.getElementById('forestBank');
+    function renderOrder(){
+      loomEl.innerHTML='';
+      quiz.words.forEach(function(word,pos){
+        if(pos<placed.length){
+          var chip=document.createElement('button');
+          chip.type='button';chip.className='forest-chip placed';
+          chip.textContent=quiz.words[placed[pos]];
+          chip.disabled=answered;
+          chip.setAttribute('aria-label','退回「'+quiz.words[placed[pos]]+'」和後面的詞卡');
+          (function(p){chip.addEventListener('click',function(){
+            if(answered)return;
+            placed=placed.slice(0,p);
+            fb.className='feedback';fb.textContent='';
+            renderOrder();
+          });})(pos);
+          loomEl.appendChild(chip);
+        }else{
+          var slot=document.createElement('span');
+          slot.className='forest-chip slot';slot.textContent=pos+1;
+          loomEl.appendChild(slot);
+        }
+      });
+      bankEl.innerHTML='';
+      order.forEach(function(wordIdx){
+        var chip=document.createElement('button');
+        chip.type='button';
+        chip.className='forest-chip'+(placed.indexOf(wordIdx)>=0?' used':'');
+        chip.textContent=quiz.words[wordIdx];
+        chip.disabled=answered||placed.indexOf(wordIdx)>=0;
+        chip.addEventListener('click',function(){
+          if(answered)return;
+          if(!heard){
+            fb.className='feedback hint';
+            fb.textContent='先點「'+quiz.listenLabel+'」，聽完整句再織。';
+            return;
+          }
+          placed.push(wordIdx);
+          renderOrder();
+          if(placed.length===quiz.words.length){
+            var right=placed.every(function(v,idx){return v===idx;});
+            if(right)quizRight();
+            else{
+              fb.className='feedback hint';
+              fb.textContent=quiz.hint;
+            }
+          }
+        });
+        bankEl.appendChild(chip);
+      });
+    }
+    renderOrder();
+  }else{
+    var optsEl=document.getElementById('forestQuizOpts');
+    shuffled(quiz.options).forEach(function(opt){
+      var btn=document.createElement('button');
+      btn.type='button';btn.className='opt';
+      if(opt.html)btn.innerHTML=opt.html;
+      else{
+        btn.innerHTML='<span class="mark"></span><span></span>';
+        btn.lastChild.textContent=opt.label;
+      }
+      btn.setAttribute('aria-label',opt.label);
+      btn.addEventListener('click',function(){
+        if(answered)return;
+        if(!heard){
+          fb.className='feedback hint';
+          fb.textContent='先點「'+quiz.listenLabel+'」，聽聽看再選。';
+          return;
+        }
+        if(opt.correct){
+          btn.classList.add('right');
+          Array.prototype.forEach.call(optsEl.children,function(b){b.disabled=true;});
+          quizRight();
+        }else{
+          btn.classList.add('wrong','shake');btn.disabled=true;
+          setTimeout(function(){btn.classList.remove('shake');},450);
+          fb.className='feedback hint';
+          fb.textContent=quiz.hint;
+        }
+      });
+      optsEl.appendChild(btn);
+    });
+  }
+  nextBtn.addEventListener('click',function(){
+    stopAudio();
+    if(i>=8){showForestDone();return;}
+    forestOverlayEl.classList.remove('open');
+    forestPhase='walk';
+    forestSuppress=false;
+    updateForestBanner();
+    forestToast('菱形印記 +1！接下來去找「'+FOREST_SPOTS[forestCurrent].find+'」。');
+  });
+}
+function showForestDone(){
+  forestPhase='card';
+  updateForestBanner();
+  var stamps='';
+  for(var s=0;s<9;s++)stamps+='<i></i>';
+  forestCardEl.innerHTML=
+    '<div class="game-head"><h2><span class="lv">森林闖關</span>完成了！</h2>'+
+    '<button class="close-btn" id="forestDoneClose" type="button" aria-label="回封面">✕</button></div>'+
+    '<div class="forest-done-stamps" aria-hidden="true">'+stamps+'</div>'+
+    '<p class="ending-text">你跟著 <b>sisil</b> 走遍編織島，找到了九個目標，也學了九個單詞。<br>'+
+    '彩虹橋以敬重的心記得，遵循 <b>Gaya</b>，在祖靈 <b>utux rudan</b> 守護下，把學會的族語帶回家，說給家人聽。</p>'+
+    '<div class="game-actions" style="margin-top:16px">'+
+    '<button class="btn primary" id="forestToLevels" type="button">開始九關闖關</button>'+
+    '<button class="btn gold" id="forestAgain" type="button">再走一次森林</button>'+
+    '<button class="btn" id="forestDoneHome" type="button">回封面</button></div>';
+  forestCardEl.scrollTop=0;
+  document.getElementById('forestDoneClose').addEventListener('click',exitForest);
+  document.getElementById('forestDoneHome').addEventListener('click',exitForest);
+  document.getElementById('forestAgain').addEventListener('click',function(){
+    forestOverlayEl.classList.remove('open');
+    startForestRun();
+    forestToast(forestHeroName()+'再出發！先去找「'+FOREST_SPOTS[0].find+'」。');
+  });
+  document.getElementById('forestToLevels').addEventListener('click',function(){
+    exitForest();
+    document.getElementById('startBtn').click();
+  });
+}
+document.getElementById('forestBtn').addEventListener('click',enterForest);
+document.getElementById('forestExitBtn').addEventListener('click',exitForest);
+forestSwapBtn.addEventListener('click',function(){
+  if(forestPhase!=='walk')return;
+  stopAudio();
+  showForestPick();
+});
+forestAutoBtn.addEventListener('click',function(){
+  if(forestPhase!=='walk'||forestCurrent>=9)return;
+  var spot=FOREST_SPOTS[forestCurrent];
+  walkForestRoute(forestCurrent);
+  forestToast('跟著 sisil，'+forestHeroName()+'往「'+spot.find+'」走去…');
+});
+var fPointers={},fDrag=null,fPinchDist=0;
+function forestTapWalk(clientX,clientY){
+  var ndc=new THREE.Vector2((clientX/window.innerWidth)*2-1,-(clientY/window.innerHeight)*2+1);
+  forestRaycaster.setFromCamera(ndc,camera);
+  var plane=new THREE.Plane(new THREE.Vector3(0,1,0),-FOREST_GROUND_Y);
+  var hit=new THREE.Vector3();
+  if(!forestRaycaster.ray.intersectPlane(plane,hit))return;
+  for(var i=0;i<FOREST_SPOTS.length;i++){
+    var spot=FOREST_SPOTS[i];
+    if(Math.hypot(hit.x-spot.wx,hit.z-spot.wz)<1.7||
+       Math.hypot(hit.x-spot.ax,hit.z-spot.az)<1.25){
+      walkForestRoute(i);return;
+    }
+  }
+  var e=(hit.x*hit.x)/(11.4*11.4)+(hit.z*hit.z)/(10.3*10.3);
+  if(e>1){var k=1/Math.sqrt(e);hit.x*=k;hit.z*=k;}
+  walkForestTo(hit.x,hit.z,null);
+}
+forestEl.addEventListener('pointerdown',function(e){
+  if(forestPhase!=='walk')return;
+  if(e.target.closest&&e.target.closest('button'))return;
+  fPointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(fPointers);
+  if(ids.length===2){
+    var a=fPointers[ids[0]],b=fPointers[ids[1]];
+    fPinchDist=Math.hypot(a.x-b.x,a.y-b.y);
+    fDrag=null;
+  }else{
+    fDrag={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};
+  }
+  try{forestEl.setPointerCapture(e.pointerId);}catch(err){}
+});
+forestEl.addEventListener('pointermove',function(e){
+  if(!fPointers[e.pointerId])return;
+  var prev=fPointers[e.pointerId];
+  var dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+  fPointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(fPointers);
+  if(ids.length===2&&fPinchDist>0){
+    var a=fPointers[ids[0]],b=fPointers[ids[1]];
+    var d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d>0)camDistF=Math.max(6.5,Math.min(15,camDistF*fPinchDist/d));
+    fPinchDist=d;
+    return;
+  }
+  if(!fDrag)return;
+  if(Math.hypot(e.clientX-fDrag.x,e.clientY-fDrag.y)>8)fDrag.moved=true;
+  if(fDrag.moved){
+    camYawF-=dx*0.0055;
+    camPitchF=Math.max(0.4,Math.min(1.05,camPitchF+dy*0.0032));
+  }
+});
+function forestPointerEnd(e){
+  var wasDrag=fDrag;
+  delete fPointers[e.pointerId];
+  if(Object.keys(fPointers).length<2)fPinchDist=0;
+  if(wasDrag&&!wasDrag.moved&&performance.now()-wasDrag.t<600&&
+     forestPhase==='walk'&&e.type==='pointerup'){
+    forestTapWalk(e.clientX,e.clientY);
+  }
+  if(!Object.keys(fPointers).length)fDrag=null;
+}
+forestEl.addEventListener('pointerup',forestPointerEnd);
+forestEl.addEventListener('pointercancel',forestPointerEnd);
+forestEl.addEventListener('wheel',function(e){
+  if(forestPhase!=='walk')return;
+  e.preventDefault();
+  camDistF=Math.max(6.5,Math.min(15,camDistF+e.deltaY*0.01));
+},{passive:false});
+Array.prototype.forEach.call(forestDpadEl.querySelectorAll('button'),function(btn){
+  var dx=parseInt(btn.getAttribute('data-dx'),10);
+  var dy=parseInt(btn.getAttribute('data-dy'),10);
+  function press(e){
+    e.preventDefault();
+    if(forestPhase!=='walk')return;
+    if(dx<0)keysF.left=true;
+    if(dx>0)keysF.right=true;
+    if(dy<0)keysF.up=true;
+    if(dy>0)keysF.down=true;
+    btn.classList.add('held');
+    try{btn.setPointerCapture(e.pointerId);}catch(err){}
+  }
+  function release(){
+    if(dx<0)keysF.left=false;
+    if(dx>0)keysF.right=false;
+    if(dy<0)keysF.up=false;
+    if(dy>0)keysF.down=false;
+    btn.classList.remove('held');
+  }
+  btn.addEventListener('pointerdown',press);
+  btn.addEventListener('pointerup',release);
+  btn.addEventListener('pointercancel',release);
+  btn.addEventListener('lostpointercapture',release);
+  btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+});
+document.addEventListener('keydown',function(e){
+  if(!forestActive||forestPhase!=='walk')return;
+  var map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',
+    a:'left',d:'right',w:'up',s:'down',A:'left',D:'right',W:'up',S:'down'};
+  if(map[e.key]){
+    e.preventDefault();
+    keysF[map[e.key]]=true;
+  }
+});
+document.addEventListener('keyup',function(e){
+  var map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',
+    a:'left',d:'right',w:'up',s:'down',A:'left',D:'right',W:'up',S:'down'};
+  if(map[e.key])keysF[map[e.key]]=false;
+});
+
+
+/* per-frame 3D forest life: markers, guide diamonds, family, labels */
+var forestProjV=null;
+function forestTick3D(dt,t){
+  if(!forestGroup||!forestGroup.visible)return;
+  forestMarkers.forEach(function(mk,i){
+    var isCur=i===forestCurrent&&!forestDone[i];
+    mk.dia.position.y=mk.baseY+(reduced?0:Math.sin(t*(isCur?2.6:1.6)+i*1.3)*(isCur?0.16:0.07));
+    mk.dia.rotation.y=t*(isCur?1.6:0.7)+i;
+    if(isCur&&!reduced){
+      var pulse=1+Math.sin(t*3.2)*0.09;
+      mk.ring.scale.set(pulse,pulse,1);
+    }else mk.ring.scale.set(1,1,1);
+  });
+  var showGuide=forestPhase==='walk'&&forestCurrent<9&&!forestDone[forestCurrent];
+  forestGuideDias.forEach(function(gd,i){
+    gd.visible=showGuide;
+    if(!showGuide)return;
+    var spot=FOREST_SPOTS[forestCurrent];
+    var f=((i+1)/9+((t*0.14)%(1/9)))%1;
+    gd.position.set(
+      heroPos.x+(spot.ax-heroPos.x)*f,
+      FOREST_GROUND_Y+0.42+Math.sin(t*3+i*1.1)*(reduced?0:0.09),
+      heroPos.z+(spot.az-heroPos.z)*f);
+    gd.rotation.y=t*2.2+i;
+    var sc=0.75+Math.sin(f*Math.PI)*0.55;
+    gd.scale.set(sc,sc*1.45,sc*0.45);
+  });
+  forestNpcs.forEach(function(npc){
+    var fig=npc.fig;
+    fig.group.position.y=FOREST_GROUND_Y+(reduced?0:Math.abs(Math.sin(t*2+npc.phase))*0.03);
+    if(npc.wave&&!reduced){
+      fig.armR.rotation.z=2.45+Math.sin(t*5.2)*0.42;
+      fig.armR.rotation.x=0;
+    }else if(!reduced){
+      fig.armL.rotation.x=Math.sin(t*2.4+npc.phase)*0.3;
+      fig.armR.rotation.x=-Math.sin(t*2.4+npc.phase)*0.3;
+    }
+    fig.head.rotation.y=reduced?0:Math.sin(t*0.9+npc.phase)*0.18;
+  });
+  /* project place labels + off-screen guide arrow */
+  if(!forestProjV)forestProjV=new THREE.Vector3();
+  var w=window.innerWidth,h=window.innerHeight,curScreen=null;
+  Array.prototype.forEach.call(forestTargetsEl.children,function(btn,i){
+    var spot=FOREST_SPOTS[i];
+    forestProjV.set(spot.wx,spot.ly,spot.wz).project(camera);
+    var behind=forestProjV.z>1||forestProjV.z<-1;
+    var sx=(forestProjV.x*0.5+0.5)*w,sy=(-forestProjV.y*0.5+0.5)*h;
+    if(i===forestCurrent)curScreen={x:sx,y:sy,behind:behind};
+    if(forestPhase==='pick'||behind||sx<-90||sx>w+90||sy>h+40||
+       (sy<152&&i!==forestCurrent)){
+      btn.classList.add('off');return;
+    }
+    btn.classList.remove('off');
+    sx=Math.max(44,Math.min(w-44,sx));
+    sy=Math.max(164,Math.min(h-148,sy));
+    var distC=camera.position.distanceTo(new THREE.Vector3(spot.wx,spot.ly,spot.wz));
+    var sc=Math.max(0.66,Math.min(1.06,10.5/distC));
+    if(i===forestCurrent)sc*=1.12;
+    btn.style.left=sx+'px';btn.style.top=sy+'px';
+    btn.style.transform='translate(-50%,-100%) scale('+sc.toFixed(3)+')';
+    btn.style.zIndex=String(20-Math.round(distC));
+  });
+  var showArrow=forestPhase==='walk'&&forestCurrent<9&&curScreen&&
+    (curScreen.behind||curScreen.x<56||curScreen.x>w-56||curScreen.y<168||curScreen.y>h-130);
+  if(showArrow){
+    var cx=w/2,cy=h/2;
+    var dx=curScreen.x-cx,dy=curScreen.y-cy;
+    if(curScreen.behind){dx=-dx;dy=Math.abs(dy)+40;}
+    var ang=Math.atan2(dy,dx);
+    var ax=Math.max(42,Math.min(w-42,curScreen.behind?cx+Math.cos(ang)*(w/2-46):curScreen.x));
+    var ay=Math.max(178,Math.min(h-138,curScreen.behind?cy+Math.sin(ang)*(h/2-150):curScreen.y));
+    forestGuideArrowEl.style.left=ax+'px';
+    forestGuideArrowEl.style.top=ay+'px';
+    forestGuideArrowIcon.style.transform='rotate('+(ang*180/Math.PI)+'deg)';
+    forestGuideArrowNum.textContent=(forestCurrent+1)+' '+FOREST_SPOTS[forestCurrent].find.replace(' sisil','');
+    forestGuideArrowEl.classList.add('show');
+  }else{
+    forestGuideArrowEl.classList.remove('show');
+  }
+}
 
 /* day / night */
 var night=false,nightMix=0;
@@ -6313,6 +8764,9 @@ nightBtn.addEventListener('click',function(){
 /* ---------- camera: parallax + drag + spin ---------- */
 var az=0,pol=.34,dist=17.5;                 // current
 var azT=0,polT=.34,distT=17.5;              // targets
+var smoothCamPos=new THREE.Vector3(0,6.2,16.5);
+var smoothCamLook=new THREE.Vector3(0,2.35,-1);
+var desiredCamPos=new THREE.Vector3(),desiredCamLook=new THREE.Vector3();
 var dragging=false,lastX=0,lastY=0,spinUntil=0,spinFrom=0,spinTo=0,spinStart=0;
 
 var el=renderer.domElement;
@@ -6363,12 +8817,29 @@ function animate(){
     az+=(azT+sway-az)*Math.min(1,dt*4);
     pol+=(polT-pol)*Math.min(1,dt*4);
     dist+=(distT-dist)*Math.min(1,dt*3);
-    camera.position.set(
-      Math.sin(az)*Math.cos(pol)*dist,
-      2.6+Math.sin(pol)*dist*.62,
-      Math.cos(az)*Math.cos(pol)*dist
-    );
-    camera.lookAt(0,camera.aspect<.75?1.15:2.35,-1);
+    if(forestActive&&forestKind&&forestPhase!=='pick'){
+      /* third-person follow: behind and above the hero, looking ahead */
+      var fwdX=-Math.sin(camYawF),fwdZ=-Math.cos(camYawF);
+      desiredCamPos.set(
+        heroPos.x-fwdX*camDistF,
+        FOREST_GROUND_Y+camDistF*camPitchF+1.1,
+        heroPos.z-fwdZ*camDistF);
+      var ahead=forestPhase==='card'?0.7:1.7;
+      desiredCamLook.set(heroPos.x+fwdX*ahead,FOREST_GROUND_Y+1.55,heroPos.z+fwdZ*ahead);
+    }else{
+      desiredCamPos.set(
+        Math.sin(az)*Math.cos(pol)*dist,
+        2.6+Math.sin(pol)*dist*.62,
+        Math.cos(az)*Math.cos(pol)*dist
+      );
+      desiredCamLook.set(0,camera.aspect<.75?1.15:2.35,-1);
+    }
+    var camK=reduced?1:1-Math.exp(-dt*(forestActive?3.1:4.2));
+    smoothCamPos.lerp(desiredCamPos,camK);
+    smoothCamLook.lerp(desiredCamLook,camK);
+    camera.position.copy(smoothCamPos);
+    camera.lookAt(smoothCamLook);
+    if(forestActive)forestTick3D(dt,t);
 
     // cloth waving in the gorge breeze (bottom moves most)
     var pos=clothGeo.attributes.position,amp=reduced?.03:.13;
@@ -6409,11 +8880,31 @@ function animate(){
       var flap=Math.sin(t*9+u.phase)*.75*(reduced?.3:1);
       u.wl.rotation.x=flap;u.wr.rotation.x=-flap;
     });
-    // sisil guiding flight over the river toward the cloth
+    // sisil: hovers over the forest goal while walking, else circles the cloth
     var sa=t*.21;
-    sisil.position.set(Math.sin(sa)*6.8,6.9+Math.sin(t*.8)*.55,-2.6+Math.cos(sa)*4.6);
-    sisil.rotation.y=sa;
-    sisil.rotation.z=Math.sin(t*.8)*.12;
+    if(forestActive&&forestKind&&forestCurrent<9&&forestPhase!=='pick'){
+      var goalSpot=FOREST_SPOTS[forestCurrent];
+      var gx=goalSpot.ax+(heroPos.x-goalSpot.ax)*0.08;
+      var gz=goalSpot.az+(heroPos.z-goalSpot.az)*0.08;
+      var gy=3.05+Math.sin(t*2.2)*(reduced?0:0.22);
+      var sisilScale=sisil.scale.x+(0.72-sisil.scale.x)*Math.min(1,dt*3);
+      sisil.scale.set(sisilScale,sisilScale,sisilScale);
+      var sisilK=reduced?1:1-Math.exp(-dt*2.4);
+      sisil.position.x+=(gx-sisil.position.x)*sisilK;
+      sisil.position.y+=(gy-sisil.position.y)*sisilK;
+      sisil.position.z+=(gz-sisil.position.z)*sisilK;
+      var faceDx=heroPos.x-sisil.position.x,faceDz=heroPos.z-sisil.position.z;
+      if(Math.hypot(faceDx,faceDz)>0.4){
+        sisil.rotation.y=angleLerpF(sisil.rotation.y,Math.atan2(-faceDz,faceDx),Math.min(1,dt*4));
+      }
+      sisil.rotation.z=Math.sin(t*2.2)*.1*(reduced?.3:1);
+    }else{
+      var coverScale=sisil.scale.x+(1.3-sisil.scale.x)*Math.min(1,dt*3);
+      sisil.scale.set(coverScale,coverScale,coverScale);
+      sisil.position.set(Math.sin(sa)*6.8,6.9+Math.sin(t*.8)*.55,-2.6+Math.cos(sa)*4.6);
+      sisil.rotation.y=sa;
+      sisil.rotation.z=Math.sin(t*.8)*.12;
+    }
     var sflap=Math.sin(t*7.5)*.62*(reduced?.3:1);
     sisil.userData.wl.rotation.x=sflap;sisil.userData.wr.rotation.x=-sflap;
     sisilHistory.unshift(sisil.position.clone());
