@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<!-- 雲端同步要連到 Supabase（與初級學習島同一個專案）：明確放行 connect-src，沙盒預覽與匯出檔都能連。 -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https: wss://*.supabase.co">
+<link rel="preconnect" href="https://djhjhhsecegmimjgobjm.supabase.co" crossorigin>
 <link rel="icon" href="data:,">
 <title>太魯閣族語織紋收集遊戲封面</title>
 <style>
@@ -675,6 +678,91 @@
     .controls{width:100%}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* ---------- student login / teacher backend ---------- */
+  body.playing .acct-bar{display:none}
+  .acct-bar{pointer-events:auto;width:min(760px,100%);background:rgba(255,250,238,.96);
+    border:3px solid #2b2118;border-radius:20px;box-shadow:0 5px 0 rgba(43,33,24,.85);
+    padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+  .acct-bar.shake{animation:acctShake .45s}
+  @keyframes acctShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .acct-bar input{font:inherit;font-weight:800;font-size:16px;color:#2b2118;background:#fff;
+    border:2.5px solid #2b2118;border-radius:999px;padding:9px 16px;min-height:46px;min-width:0}
+  .acct-bar input:focus{outline:3px solid #f2b63c;outline-offset:1px}
+  #acctName{flex:1 1 130px;max-width:190px}
+  #acctPin{flex:1 1 150px;max-width:210px;letter-spacing:.18em}
+  .acct-btn{border:3px solid #2b2118;border-radius:999px;min-height:46px;padding:8px 20px;
+    font:inherit;font-weight:900;font-size:16px;cursor:pointer;color:#2b2118;background:#fff6e3;
+    box-shadow:0 4px 0 rgba(43,33,24,.9)}
+  .acct-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(43,33,24,.9)}
+  .acct-btn:disabled{opacity:.55;cursor:wait}
+  .acct-btn.teal{background:#159e8c;color:#fff}
+  .acct-btn.red{background:#c1272d;color:#fff}
+  .acct-btn.gold{background:#f2b63c}
+  .acct-who{font-weight:900;font-size:17px}
+  .acct-who small{display:block;font-weight:700;font-size:12.5px;color:#7a6650;text-align:center}
+  .acct-status{flex:1 1 100%;text-align:center;font-size:13px;font-weight:700;color:#5b4632;line-height:1.45}
+  .acct-status:empty{display:none}
+
+  .teacher-overlay{position:fixed;inset:0;z-index:80;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:linear-gradient(180deg,#fdf3d8,#f7e8c8);padding:16px 12px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .teacher-overlay.open{display:block}
+  .teacher-wrap{width:min(920px,100%);margin:0 auto}
+  .teacher-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+    background:rgba(255,250,238,.98);border:3px solid #2b2118;border-radius:22px;
+    box-shadow:0 6px 0 rgba(43,33,24,.85);padding:14px 18px;position:relative;overflow:hidden}
+  .teacher-head::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;
+    background:repeating-linear-gradient(45deg,#c1272d 0 14px,transparent 14px 28px),
+      repeating-linear-gradient(-45deg,#2b2118 0 14px,#fff6e3 14px 28px);background-size:28px 12px;border-bottom:2px solid #2b2118}
+  .teacher-head h2{margin:10px 0 2px;font-family:"Noto Serif TC","Noto Sans TC",serif;font-size:clamp(24px,5vw,34px);font-weight:900}
+  .teacher-head p{margin:0;color:#5b4632;font-weight:700;line-height:1.55}
+  .teacher-sec{margin-top:16px;background:rgba(255,250,238,.98);border:3px solid #2b2118;border-radius:22px;
+    box-shadow:0 5px 0 rgba(43,33,24,.8);padding:16px 18px}
+  .teacher-sec h3{margin:0 0 8px;font-size:21px;font-weight:900}
+  .teacher-sec p{line-height:1.65;font-weight:600;color:#43331f}
+  .teacher-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:10px}
+  .teacher-row input{font:inherit;font-weight:700;font-size:16px;border:2.5px solid #2b2118;border-radius:14px;
+    padding:10px 14px;min-height:48px;flex:1 1 200px;min-width:0;background:#fff;color:#2b2118}
+  .teacher-row input:focus{outline:3px solid #f2b63c;outline-offset:1px}
+  .teacher-note{font-size:14px;color:#7a6650;font-weight:700;line-height:1.6}
+  .teacher-status{margin-top:10px;font-weight:800;line-height:1.6;color:#174f47}
+  .teacher-status:empty{display:none}
+  .stu-card{border:2.5px solid #2b2118;border-radius:18px;background:#fff6e3;padding:14px 16px;margin-top:12px}
+  .stu-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}
+  .stu-name{font-size:22px;font-weight:900}
+  .stu-total{font-weight:900;color:#c1272d;font-size:18px}
+  .stu-stats{margin-top:6px;font-weight:700;color:#5b4632;line-height:1.65}
+  .stu-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .stu-lv{border:2px solid #2b2118;border-radius:14px;background:#fff;padding:8px 10px;font-size:13.5px;font-weight:700;line-height:1.55}
+  .stu-lv b{display:block;font-size:15px}
+  .stu-lv.done{background:#2b2118;color:#fff6e3}
+  .stu-lv .dia{display:inline-block;width:10px;height:10px;transform:rotate(45deg);border:2px solid currentColor;border-radius:2px;margin-right:6px}
+  .teacher-sec textarea{width:100%;min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;
+    border:2.5px solid #2b2118;border-radius:14px;padding:12px;background:#fff;color:#2b2118;margin-top:10px}
+  .teacher-sec ol{line-height:1.75;font-weight:600;color:#43331f;padding-left:22px}
+  .lock-card{width:min(460px,100%);margin:8vh auto 0;background:rgba(255,250,238,.98);border:3px solid #2b2118;
+    border-radius:22px;box-shadow:0 6px 0 rgba(43,33,24,.85);padding:22px}
+  .lock-card h2{margin:0 0 8px;font-size:26px;font-weight:900}
+  .lock-card p{line-height:1.65;font-weight:600;color:#5b4632}
+  .lock-card input{width:100%;font:inherit;font-weight:800;font-size:17px;border:2.5px solid #2b2118;border-radius:14px;
+    padding:11px 14px;min-height:50px;margin-top:10px;background:#fff;color:#2b2118}
+  .prompt-overlay{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
+    background:rgba(43,33,24,.45);padding:16px}
+  .prompt-overlay.open{display:flex}
+  .prompt-card{width:min(440px,100%);background:#fffaf0;border:3px solid #2b2118;border-radius:22px;
+    box-shadow:0 7px 0 rgba(43,33,24,.9);padding:20px}
+  .prompt-card p{margin:0;line-height:1.65;font-weight:700;white-space:pre-line}
+  .prompt-card input{width:100%;font:inherit;font-weight:800;font-size:17px;border:2.5px solid #2b2118;border-radius:14px;
+    padding:11px 14px;min-height:50px;margin-top:12px;background:#fff;color:#2b2118}
+  @media (max-width:640px){
+    .acct-bar{padding:8px 9px;gap:7px;border-radius:16px}
+    #acctName{flex:1 1 96px;max-width:none}
+    #acctPin{flex:1 1 118px;max-width:none}
+    .acct-bar input{font-size:15px;padding:8px 12px;min-height:44px}
+    .acct-btn{font-size:14.5px;padding:7px 14px;min-height:44px}
+    .stu-levels{grid-template-columns:repeat(2,1fr)}
+    .teacher-sec{padding:14px}
+  }
 </style>
 </head>
 <body>
@@ -696,6 +784,15 @@
   </div>
 
   <div class="bottom">
+    <div class="acct-bar" id="acctBar">
+      <input id="acctName" type="text" maxlength="20" placeholder="學生姓名" autocomplete="off" aria-label="學生姓名">
+      <input id="acctPin" type="password" inputmode="numeric" maxlength="6" placeholder="6 位學習密碼" autocomplete="off" aria-label="6 位學習密碼">
+      <button class="acct-btn teal" id="acctLoginBtn">登入開始</button>
+      <span class="acct-who" id="acctWho" hidden></span>
+      <button class="acct-btn gold" id="acctSwitchBtn" hidden>換人</button>
+      <button class="acct-btn" id="teacherEntryBtn">👩‍🏫 老師入口</button>
+      <div class="acct-status" id="acctStatus" role="status"></div>
+    </div>
     <div class="levels" id="levels">
       <button class="level" data-stage="0"><i style="background:#159e8c"></i>1 苧麻園</button>
       <button class="level" data-stage="1"><i style="background:#e9762b"></i>2 剝麻捻線</button>
@@ -715,6 +812,83 @@
 </div>
 
 <div class="locked" id="lockedMsg" role="status"></div>
+
+<div class="teacher-overlay" id="teacherOverlay" role="dialog" aria-modal="true" aria-label="老師後台">
+  <div class="lock-card" id="teacherLock">
+    <h2 id="teacherLockTitle">👩‍🏫 老師後台</h2>
+    <p id="teacherLockText">請用老師的 Supabase 雲端帳號登入（和初級學習島同一組信箱和密碼）。只有老師帳號能看全部學生記錄，學生無法進入。</p>
+    <input id="teacherLockEmail" type="email" placeholder="老師信箱" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="老師信箱">
+    <input id="teacherLockPw" type="password" placeholder="老師雲端密碼" autocomplete="current-password" aria-label="老師雲端密碼">
+    <div class="teacher-row">
+      <button class="acct-btn red" id="teacherUnlockBtn">登入後台</button>
+      <button class="acct-btn teal" id="teacherLockPreviewBtn">老師試玩（不記錄）</button>
+      <button class="acct-btn" id="teacherLockCloseBtn">回封面</button>
+    </div>
+    <div class="teacher-status" id="teacherLockStatus" role="status"></div>
+  </div>
+
+  <div class="teacher-wrap" id="teacherMain" hidden>
+    <div class="teacher-head">
+      <div>
+        <h2>👩‍🏫 中級老師後台</h2>
+        <p>九關進度與成績・織紋收集（中級認證）</p>
+      </div>
+      <div class="teacher-row" style="margin-top:10px">
+        <button class="acct-btn teal" id="teacherPreviewBtn">老師試玩（不記錄）</button>
+        <button class="acct-btn" id="teacherCloseBtn">回封面</button>
+      </div>
+    </div>
+
+    <section class="teacher-sec">
+      <h3>☁️ 雲端同步（與初級學習島同一個 Supabase 專案）</h3>
+      <p>學生用<b>姓名＋6 位學習密碼</b>登入（和初級同一組密碼），九關進度會自動上傳雲端，存在學生同一筆記錄的「中級」欄位，不會蓋掉初級成績。老師在自己手機輸入雲端帳號，就能看到全部學生的中級記錄。</p>
+      <div class="teacher-row">
+        <input id="teacherCloudEmail" type="email" placeholder="老師信箱（Supabase 帳號）" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="老師信箱">
+        <input id="teacherCloudPw" type="password" placeholder="老師雲端密碼（只在這次使用）" autocomplete="current-password" aria-label="老師雲端密碼">
+      </div>
+      <div class="teacher-row">
+        <button class="acct-btn teal" id="teacherCloudFetchBtn">☁️ 從雲端更新學生記錄</button>
+        <button class="acct-btn" id="teacherCloudTestBtn">🔌 測試連線</button>
+      </div>
+      <div class="teacher-status" id="teacherCloudStatus" role="status"></div>
+      <details id="teacherSqlDetails">
+        <summary style="font-weight:900;cursor:pointer;margin-top:12px">第一次使用中級雲端：執行一次設定程式（約 2 分鐘）</summary>
+        <ol>
+          <li>打開 <a href="https://supabase.com/dashboard" target="_blank" rel="noopener"><b>Supabase</b></a>，登入初級學習島用的那個專案。</li>
+          <li>左邊選單點 <b>SQL Editor → New query</b>。</li>
+          <li>回到這裡點下面「📋 複製中級雲端設定程式」，貼到 SQL Editor，點 <b>Run</b>。</li>
+          <li>看到成功訊息就好，不用看懂程式。這一步只是讓雲端多存一格中級記錄，初級記錄不會受影響。之後不用再做。</li>
+          <li>還沒執行這一步之前，學生記錄會先存在學生裝置上；執行完之後，學生下次登入或答題就會自動補上傳。</li>
+        </ol>
+        <div class="teacher-row">
+          <button class="acct-btn gold" id="teacherCopySqlBtn">📋 複製中級雲端設定程式</button>
+        </div>
+        <textarea id="teacherSqlBox" readonly aria-label="中級雲端設定程式"></textarea>
+      </details>
+    </section>
+
+    <section class="teacher-sec">
+      <h3>🧵 學生中級記錄</h3>
+      <p class="teacher-note" id="teacherListNote">這裡顯示這台裝置的記錄；按上面「從雲端更新」可抓全部學生最新記錄。</p>
+      <div class="teacher-row">
+        <button class="acct-btn" id="teacherCsvBtn">⬇️ 匯出成績 CSV</button>
+      </div>
+      <div id="teacherStudentList"></div>
+    </section>
+  </div>
+</div>
+
+<div class="prompt-overlay" id="promptOverlay" role="dialog" aria-modal="true">
+  <div class="prompt-card">
+    <p id="promptText"></p>
+    <input id="promptInput" type="text" autocomplete="off" hidden>
+    <div class="teacher-row">
+      <button class="acct-btn teal" id="promptOkBtn">確定</button>
+      <button class="acct-btn" id="promptCancelBtn">取消</button>
+    </div>
+  </div>
+</div>
+
 
 <div id="game" class="game-overlay" role="dialog" aria-modal="true" aria-label="第一關 苧麻園 對話接龍">
   <div class="game-card">
@@ -2364,6 +2538,7 @@ function showLocked(text){
   clearTimeout(lockedTimer);
   lockedTimer=setTimeout(function(){lockedMsg.classList.remove('show');},2200);
 }
+var progressHook=null;
 function refreshUI(){
   countEl.textContent=collectedTotal();
   for(var r=0;r<9;r++){
@@ -2375,7 +2550,646 @@ function refreshUI(){
     btn.classList.toggle('next',i===nextLv);
   });
   drawCloth();clothTex.needsUpdate=true;
+  if(progressHook)progressHook();
 }
+
+
+/* ---------- student login / teacher backend / Supabase cloud ----------
+   Same Supabase project as the beginner learning island: the student
+   logs in with name + 6-digit learning PIN (same PIN as beginner),
+   and the nine-level progress is stored in record.middle of the same
+   student_records row, so beginner results are never overwritten.
+   The teacher runs the one-time SQL in the backend once so the cloud
+   merge function keeps the middle field; until then records stay on
+   the student's device and upload automatically afterwards. */
+var SUPABASE_URL='https://djhjhhsecegmimjgobjm.supabase.co';
+var SUPABASE_KEY='sb_publishable_kCxag8mOQztiaaBaNsabkQ_vqxCA-Wv';
+var MIDDLE_SQL="-- 太魯閣族語中級編織旅程：雲端設定（在 Supabase SQL Editor 貼上後點 Run）\n-- 與初級學習島同一個專案、同一張學生記錄表；這支程式只讓雲端多存一格中級記錄，\n-- 初級記錄的合併方式完全不變，學生姓名＋學習密碼也和初級同一組。\n\ncreate or replace function public.merge_student_record(existing jsonb, incoming jsonb)\nreturns jsonb\nlanguage plpgsql\nimmutable\nset search_path = ''\nas $$\ndeclare\n  result jsonb := coalesce(existing, '{}'::jsonb);\n  field_name text;\n  word_name text;\n  old_lessons jsonb := '[]'::jsonb;\n  new_lessons jsonb := '[]'::jsonb;\n  merged_lessons jsonb := '[]'::jsonb;\n  old_wrong jsonb := '{}'::jsonb;\n  new_wrong jsonb := '{}'::jsonb;\n  merged_wrong jsonb := '{}'::jsonb;\n  old_pair jsonb;\n  new_pair jsonb;\n  lesson_count integer := 0;\n  i integer;\n  old_mid jsonb := '{}'::jsonb;\n  new_mid jsonb := '{}'::jsonb;\n  merged_mid jsonb := '{}'::jsonb;\n  old_lv jsonb := '[]'::jsonb;\n  new_lv jsonb := '[]'::jsonb;\n  merged_lv jsonb := '[]'::jsonb;\n  merged_pair jsonb := '{}'::jsonb;\n  lv_i integer;\n  mid_field text;\nbegin\n  if incoming is null or jsonb_typeof(incoming) <> 'object' then\n    return result;\n  end if;\n\n  foreach field_name in array array['practiceCount', 'listenRounds', 'correctCount', 'wrongCount'] loop\n    result := jsonb_set(\n      result,\n      array[field_name],\n      to_jsonb(least(1000000, greatest(\n        case when result ->> field_name ~ '^[0-9]+(\\.[0-9]+)?$' then (result ->> field_name)::numeric else 0 end,\n        case when incoming ->> field_name ~ '^[0-9]+(\\.[0-9]+)?$' then (incoming ->> field_name)::numeric else 0 end\n      ))),\n      true\n    );\n  end loop;\n\n  if jsonb_typeof(result -> 'completedLessons') = 'array' then\n    old_lessons := result -> 'completedLessons';\n  end if;\n  if jsonb_typeof(incoming -> 'completedLessons') = 'array' then\n    new_lessons := incoming -> 'completedLessons';\n  end if;\n  lesson_count := least(50, greatest(jsonb_array_length(old_lessons), jsonb_array_length(new_lessons)));\n  if lesson_count > 0 then\n    for i in 0..lesson_count - 1 loop\n      old_pair := old_lessons -> i;\n      new_pair := new_lessons -> i;\n      if old_pair is null or jsonb_typeof(old_pair) <> 'array' then old_pair := '[false, false]'::jsonb; end if;\n      if new_pair is null or jsonb_typeof(new_pair) <> 'array' then new_pair := '[false, false]'::jsonb; end if;\n      merged_lessons := merged_lessons || jsonb_build_array(jsonb_build_array(\n        (old_pair -> 0 = 'true'::jsonb) or (new_pair -> 0 = 'true'::jsonb),\n        (old_pair -> 1 = 'true'::jsonb) or (new_pair -> 1 = 'true'::jsonb)\n      ));\n    end loop;\n  end if;\n  result := jsonb_set(result, '{completedLessons}', merged_lessons, true);\n\n  if jsonb_typeof(result -> 'wrongWords') = 'object' then\n    old_wrong := result -> 'wrongWords';\n  end if;\n  if jsonb_typeof(incoming -> 'wrongWords') = 'object' then\n    new_wrong := incoming -> 'wrongWords';\n  end if;\n  for word_name in\n    select distinct k\n    from (\n      select jsonb_object_keys(old_wrong) as k\n      union\n      select jsonb_object_keys(new_wrong) as k\n    ) words\n  loop\n    merged_wrong := jsonb_set(\n      merged_wrong,\n      array[word_name],\n      to_jsonb(least(1000000, greatest(\n        case when old_wrong ->> word_name ~ '^[0-9]+(\\.[0-9]+)?$' then (old_wrong ->> word_name)::numeric else 0 end,\n        case when new_wrong ->> word_name ~ '^[0-9]+(\\.[0-9]+)?$' then (new_wrong ->> word_name)::numeric else 0 end\n      ))),\n      true\n    );\n  end loop;\n  result := jsonb_set(result, '{wrongWords}', merged_wrong, true);\n\n  if nullif(btrim(coalesce(incoming ->> 'lastWord', '')), '') is not null\n     and btrim(incoming ->> 'lastWord') <> '-' then\n    result := jsonb_set(result, '{lastWord}', to_jsonb(left(btrim(incoming ->> 'lastWord'), 100)), true);\n  end if;\n  if nullif(btrim(coalesce(incoming ->> 'lastTime', '')), '') is not null\n     and btrim(incoming ->> 'lastTime') <> '-' then\n    result := jsonb_set(result, '{lastTime}', to_jsonb(left(btrim(incoming ->> 'lastTime'), 40)), true);\n  end if;\n\n  -- 中級編織旅程記錄（record.middle）：與初級記錄存在同一列，互不覆蓋。\n  -- 每關取最佳織紋與累計次數的最大值，考試最近成績以較新的為準。\n  if jsonb_typeof(result -> 'middle') = 'object' then\n    old_mid := result -> 'middle';\n  end if;\n  if jsonb_typeof(incoming -> 'middle') = 'object' then\n    new_mid := incoming -> 'middle';\n  end if;\n  if new_mid <> '{}'::jsonb then\n    merged_mid := old_mid;\n    foreach mid_field in array array['examBest', 'examAttempts'] loop\n      merged_mid := jsonb_set(\n        merged_mid,\n        array[mid_field],\n        to_jsonb(least(1000000, greatest(\n          case when old_mid ->> mid_field ~ '^[0-9]+$' then (old_mid ->> mid_field)::numeric else 0 end,\n          case when new_mid ->> mid_field ~ '^[0-9]+$' then (new_mid ->> mid_field)::numeric else 0 end\n        ))),\n        true\n      );\n    end loop;\n    if coalesce(new_mid ->> 'examAt', '') >= coalesce(old_mid ->> 'examAt', '')\n       and new_mid ? 'examLast' then\n      merged_mid := jsonb_set(merged_mid, '{examLast}', new_mid -> 'examLast', true);\n      merged_mid := jsonb_set(merged_mid, '{examAt}', to_jsonb(coalesce(new_mid ->> 'examAt', '')), true);\n    end if;\n    if (old_mid -> 'speakingDone' = 'true'::jsonb) or (new_mid -> 'speakingDone' = 'true'::jsonb) then\n      merged_mid := jsonb_set(merged_mid, '{speakingDone}', 'true'::jsonb, true);\n    end if;\n    if coalesce(new_mid ->> 'lastAt', '') >= coalesce(old_mid ->> 'lastAt', '') then\n      merged_mid := jsonb_set(merged_mid, '{lastAt}', to_jsonb(coalesce(new_mid ->> 'lastAt', '')), true);\n      if new_mid ? 'lastLevel' then\n        merged_mid := jsonb_set(merged_mid, '{lastLevel}', new_mid -> 'lastLevel', true);\n      end if;\n    end if;\n    merged_mid := jsonb_set(merged_mid, '{v}', '1'::jsonb, true);\n    if jsonb_typeof(old_mid -> 'levels') = 'array' then\n      old_lv := old_mid -> 'levels';\n    end if;\n    if jsonb_typeof(new_mid -> 'levels') = 'array' then\n      new_lv := new_mid -> 'levels';\n    end if;\n    merged_lv := '[]'::jsonb;\n    for lv_i in 0..8 loop\n      old_pair := old_lv -> lv_i;\n      new_pair := new_lv -> lv_i;\n      if old_pair is null or jsonb_typeof(old_pair) <> 'object' then old_pair := '{}'::jsonb; end if;\n      if new_pair is null or jsonb_typeof(new_pair) <> 'object' then new_pair := '{}'::jsonb; end if;\n      merged_pair := '{}'::jsonb;\n      foreach mid_field in array array['best', 'plays', 'completions', 'correct', 'wrong'] loop\n        merged_pair := jsonb_set(\n          merged_pair,\n          array[mid_field],\n          to_jsonb(least(case when mid_field = 'best' then 5 else 1000000 end, greatest(\n            case when old_pair ->> mid_field ~ '^[0-9]+$' then (old_pair ->> mid_field)::numeric else 0 end,\n            case when new_pair ->> mid_field ~ '^[0-9]+$' then (new_pair ->> mid_field)::numeric else 0 end\n          ))),\n          true\n        );\n      end loop;\n      merged_pair := jsonb_set(\n        merged_pair,\n        '{lastAt}',\n        to_jsonb(greatest(coalesce(old_pair ->> 'lastAt', ''), coalesce(new_pair ->> 'lastAt', ''))),\n        true\n      );\n      merged_lv := merged_lv || jsonb_build_array(merged_pair);\n    end loop;\n    merged_mid := jsonb_set(merged_mid, '{levels}', merged_lv, true);\n    result := jsonb_set(result, '{middle}', merged_mid, true);\n  end if;\n\n  return result;\nend;\n$$;\n\ncreate or replace function public.middle_cloud_ping()\nreturns boolean\nlanguage sql\nstable\nsecurity definer\nset search_path = ''\nas $$\n  select true;\n$$;\n\nrevoke all on function public.merge_student_record(jsonb, jsonb) from public, anon, authenticated;\nrevoke all on function public.middle_cloud_ping() from public, anon, authenticated;\ngrant execute on function public.middle_cloud_ping() to anon, authenticated;\n\nnotify pgrst, 'reload schema';\n";
+var LS_RECORDS='truku_middle_records_v1';
+var LS_LAST_NAME='truku_middle_last_name_v1';
+var LS_TEACHER_EMAIL='truku_island_supabase_teacher_email_v1';
+var WEAK_PINS=['000000','111111','222222','333333','444444','555555','666666','777777','888888','999999','123456','654321','012345','543210'];
+var acct={mode:'none',name:'',pin:'',record:null,cloudReady:false,cloudSupported:null,
+  lastSync:'',prevLv:[0,0,0,0,0,0,0,0,0],restoring:false,saveTimer:0,loginBusy:false};
+var teacherUnlocked=false,teacherToken='',cloudRowsCache={};
+
+function emptyMiddleRecord(){
+  var levels=[];
+  for(var i=0;i<9;i++)levels.push({best:0,plays:0,completions:0,correct:0,wrong:0,lastAt:''});
+  return {v:1,levels:levels,examBest:0,examLast:null,examAttempts:0,examAt:'',
+    speakingDone:false,lastAt:'',lastLevel:0};
+}
+function num(v,max){v=Math.floor(Number(v)||0);return v<0?0:(max&&v>max?max:v);}
+function normalizeMiddleRecord(rec){
+  var out=emptyMiddleRecord();
+  if(!rec||typeof rec!=='object')return out;
+  if(Array.isArray(rec.levels)){
+    for(var i=0;i<9;i++){
+      var l=rec.levels[i]||{};
+      out.levels[i]={best:num(l.best,5),plays:num(l.plays),completions:num(l.completions),
+        correct:num(l.correct),wrong:num(l.wrong),lastAt:String(l.lastAt||'')};
+    }
+  }
+  out.examBest=num(rec.examBest,20);
+  out.examLast=(rec.examLast===null||rec.examLast===undefined||rec.examLast==='')?null:num(rec.examLast,20);
+  out.examAttempts=num(rec.examAttempts);
+  out.examAt=String(rec.examAt||'');
+  out.speakingDone=!!rec.speakingDone;
+  out.lastAt=String(rec.lastAt||'');
+  out.lastLevel=num(rec.lastLevel,9);
+  return out;
+}
+function mergeMiddleRecords(a,b){
+  a=normalizeMiddleRecord(a);b=normalizeMiddleRecord(b);
+  var out=emptyMiddleRecord();
+  for(var i=0;i<9;i++){
+    var x=a.levels[i],y=b.levels[i];
+    out.levels[i]={best:Math.max(x.best,y.best),plays:Math.max(x.plays,y.plays),
+      completions:Math.max(x.completions,y.completions),correct:Math.max(x.correct,y.correct),
+      wrong:Math.max(x.wrong,y.wrong),lastAt:x.lastAt>=y.lastAt?x.lastAt:y.lastAt};
+  }
+  out.examBest=Math.max(a.examBest,b.examBest);
+  out.examAttempts=Math.max(a.examAttempts,b.examAttempts);
+  var newerExam=b.examAt>=a.examAt?b:a;
+  out.examLast=newerExam.examLast;out.examAt=newerExam.examAt;
+  out.speakingDone=a.speakingDone||b.speakingDone;
+  var newer=b.lastAt>=a.lastAt?b:a;
+  out.lastAt=newer.lastAt;out.lastLevel=newer.lastLevel;
+  return out;
+}
+function middleTotal(rec){return normalizeMiddleRecord(rec).levels.reduce(function(s,l){return s+l.best;},0);}
+function middleDoneCount(rec){return normalizeMiddleRecord(rec).levels.filter(function(l){return l.best>=5;}).length;}
+function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmtTime(iso){
+  if(!iso)return '—';
+  var d=new Date(iso);if(isNaN(d.getTime()))return '—';
+  return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function loadLocalRecords(){
+  try{var raw=localStorage.getItem(LS_RECORDS);var obj=raw?JSON.parse(raw):{};
+    return (obj&&typeof obj==='object')?obj:{};}catch(e){return {};}
+}
+function saveLocalRecord(){
+  if(acct.mode!=='student'||!acct.name||!acct.record)return;
+  try{
+    var all=loadLocalRecords();all[acct.name]=acct.record;
+    localStorage.setItem(LS_RECORDS,JSON.stringify(all));
+    localStorage.setItem(LS_LAST_NAME,acct.name);
+  }catch(e){}
+}
+function isValidPin(pin){return /^\d{6}$/.test(String(pin||''))&&WEAK_PINS.indexOf(String(pin))<0;}
+
+/* ----- Supabase REST (no SDK, works in the exported single file) ----- */
+function sbWait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+async function sbFetch(path,opts,token){
+  opts=opts||{};
+  var lastErr=null;
+  for(var attempt=0;attempt<3;attempt++){
+    if(attempt>0)await sbWait(attempt*1800);
+    try{
+      var headers={'apikey':SUPABASE_KEY};
+      if(token)headers['Authorization']='Bearer '+token;
+      if(opts.headers)for(var k in opts.headers)headers[k]=opts.headers[k];
+      var ctrl=window.AbortController?new AbortController():null;
+      var timer=ctrl?setTimeout(function(){ctrl.abort();},12000):0;
+      var res;
+      try{
+        res=await fetch(SUPABASE_URL+path,{method:opts.method||'GET',headers:headers,
+          body:opts.body,keepalive:!!opts.keepalive,signal:ctrl?ctrl.signal:undefined});
+      }finally{if(timer)clearTimeout(timer);}
+      var data=null;var text=await res.text();
+      if(text){try{data=JSON.parse(text);}catch(e){data=text;}}
+      if(res.status>=500&&attempt<2){lastErr=new Error('Supabase 忙碌中（'+res.status+'）');continue;}
+      return {ok:res.ok,status:res.status,data:data};
+    }catch(e){lastErr=e;}
+  }
+  throw lastErr||new Error('連不上 Supabase');
+}
+async function checkMiddleCloud(){
+  try{
+    var r=await sbFetch('/rest/v1/rpc/middle_cloud_ping',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:'{}'});
+    acct.cloudSupported=(r.ok&&r.data===true);
+  }catch(e){acct.cloudSupported=null;}
+  return acct.cloudSupported;
+}
+
+/* ----- account bar ----- */
+var acctBar=document.getElementById('acctBar');
+var acctNameEl=document.getElementById('acctName');
+var acctPinEl=document.getElementById('acctPin');
+var acctLoginBtn=document.getElementById('acctLoginBtn');
+var acctWhoEl=document.getElementById('acctWho');
+var acctSwitchBtn=document.getElementById('acctSwitchBtn');
+var acctStatusEl=document.getElementById('acctStatus');
+function cloudStatusText(){
+  if(acct.mode==='teacher')return '老師試玩模式：不記錄、不上傳。';
+  if(acct.mode!=='student')return '第一次登入自己設定一組 6 位學習密碼（和初級同一組），織紋進度會跟著你走。';
+  if(acct.cloudSupported===false)return '☁️ 記錄先存在這台裝置；老師在後台完成一次雲端設定後會自動補上傳。';
+  if(!acct.cloudReady)return '☁️ 雲端連不上，先用本機記錄，連上後會自動同步。';
+  return '☁️ 雲端同步已開啟'+(acct.lastSync?'・最近上傳 '+acct.lastSync:'')+'，老師看得到你的進步。';
+}
+function updateAcctBar(){
+  var logged=acct.mode!=='none';
+  acctNameEl.hidden=logged;acctPinEl.hidden=logged;acctLoginBtn.hidden=logged;
+  acctWhoEl.hidden=!logged;acctSwitchBtn.hidden=!logged;
+  acctSwitchBtn.textContent=acct.mode==='teacher'?'結束試玩':'換人';
+  if(acct.mode==='student'){
+    acctWhoEl.innerHTML=escHtml(acct.name)+'<small>織紋 '+middleTotal(acct.record)+' / 45 塊・完成 '+
+      middleDoneCount(acct.record)+' / 9 關</small>';
+  }else if(acct.mode==='teacher'){
+    acctWhoEl.innerHTML='👩‍🏫 老師試玩<small>不記錄</small>';
+  }
+  acctStatusEl.textContent=cloudStatusText();
+}
+function applyRecordToCloth(){
+  acct.restoring=true;
+  for(var i=0;i<9;i++)lv[i]=acct.record?acct.record.levels[i].best:0;
+  refreshUI();
+  acct.restoring=false;
+  acct.prevLv=lv.slice();
+}
+function touchRecord(levelIdx){
+  if(acct.mode!=='student'||!acct.record)return;
+  var now=new Date().toISOString();
+  acct.record.lastAt=now;
+  if(typeof levelIdx==='number'){
+    acct.record.lastLevel=levelIdx+1;
+    acct.record.levels[levelIdx].lastAt=now;
+  }
+  saveLocalRecord();updateAcctBar();scheduleCloudSave();
+}
+/* progress hook: called by refreshUI after every diamond change */
+function onProgressChanged(){
+  var prev=acct.prevLv;
+  acct.prevLv=lv.slice();
+  if(acct.restoring||acct.mode!=='student'||!acct.record)return;
+  var changed=-1;
+  for(var i=0;i<9;i++){
+    if(lv[i]>prev[i]){
+      var l=acct.record.levels[i];
+      l.best=Math.max(l.best,lv[i]);
+      if(i!==7)l.correct+=(lv[i]-prev[i]); /* level 8 score counted in recordExam */
+      if(i!==7&&lv[i]>=5&&prev[i]<5)l.completions++;
+      changed=i;
+    }
+  }
+  if(changed>=0)touchRecord(changed);
+}
+progressHook=onProgressChanged;
+function recordWrong(i){
+  if(acct.mode!=='student'||!acct.record)return;
+  acct.record.levels[i].wrong++;
+  touchRecord(i);
+}
+function recordPlay(i){
+  if(acct.mode!=='student'||!acct.record)return;
+  acct.record.levels[i].plays++;
+  touchRecord(i);
+}
+function recordExam(score){
+  if(acct.mode!=='student'||!acct.record)return;
+  var l=acct.record.levels[7];
+  l.best=5;l.completions++;l.correct+=score;l.wrong+=(20-score);
+  acct.record.examBest=Math.max(acct.record.examBest,score);
+  acct.record.examLast=score;acct.record.examAttempts++;
+  acct.record.examAt=new Date().toISOString();
+  touchRecord(7);
+}
+function recordSpeaking(){
+  if(acct.mode!=='student'||!acct.record)return;
+  acct.record.speakingDone=true;
+  touchRecord(8);
+}
+var PLAY_BTNS={playBtn:0,againBtn:0,play2Btn:1,again2Btn:1,play3Btn:2,again3Btn:2,
+  play4Btn:3,again4Btn:3,play5Btn:4,again5Btn:4,play6Btn:5,again6Btn:5,
+  play7Btn:6,again7Btn:6,play8Btn:7,again8Btn:7,play9Btn:8,again9Btn:8};
+document.addEventListener('click',function(e){
+  var btn=e.target&&e.target.closest?e.target.closest('button'):null;
+  if(!btn)return;
+  if(acct.mode==='none'&&(btn.id==='startBtn'||btn.classList.contains('level'))){
+    e.preventDefault();e.stopPropagation();
+    showLocked('先輸入姓名和 6 位學習密碼登入，再開始闖關 🧵');
+    acctBar.classList.remove('shake');void acctBar.offsetWidth;acctBar.classList.add('shake');
+    acctNameEl.focus();
+    return;
+  }
+  if(btn.id in PLAY_BTNS)recordPlay(PLAY_BTNS[btn.id]);
+},true);
+
+/* ----- cloud save ----- */
+function scheduleCloudSave(){
+  if(acct.mode!=='student')return;
+  if(acct.saveTimer)clearTimeout(acct.saveTimer);
+  acct.saveTimer=setTimeout(function(){acct.saveTimer=0;uploadCloudRecord();},2500);
+}
+async function uploadCloudRecord(){
+  if(acct.mode!=='student'||!acct.name||!isValidPin(acct.pin))return;
+  if(!acct.cloudReady){
+    var ok=await claimCloudRecord();
+    if(!ok){updateAcctBar();return;}
+  }
+  try{
+    var r=await sbFetch('/rest/v1/rpc/save_student_record',{method:'POST',keepalive:true,
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({p_name:acct.name,p_pin:acct.pin,p_record:{middle:acct.record}})});
+    if(r.ok&&r.data==='ok'){
+      var d=new Date();
+      acct.lastSync=(d.getMonth()+1)+'/'+d.getDate()+' '+
+        String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    }else if(r.ok&&(r.data==='wrong_pin'||r.data==='locked')){
+      acct.cloudReady=false;
+    }
+  }catch(e){/* stay local, retry on next save */}
+  updateAcctBar();
+}
+async function claimCloudRecord(){
+  try{
+    var r=await sbFetch('/rest/v1/rpc/claim_student_record',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({p_name:acct.name,p_pin:acct.pin})});
+    if(!r.ok)return false;
+    var row=Array.isArray(r.data)?r.data[0]:null;
+    if(row&&row.status==='ok'){
+      if(row.record&&row.record.middle){
+        acct.record=mergeMiddleRecords(acct.record,row.record.middle);
+        saveLocalRecord();applyRecordToCloth();
+      }
+      acct.cloudReady=true;
+      return true;
+    }
+    return false;
+  }catch(e){return false;}
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='hidden'&&acct.saveTimer){
+    clearTimeout(acct.saveTimer);acct.saveTimer=0;uploadCloudRecord();
+  }
+});
+
+/* ----- login / switch / teacher preview ----- */
+async function loginStudent(){
+  if(acct.loginBusy)return;
+  var name=String(acctNameEl.value||'').trim().slice(0,20);
+  var pin=String(acctPinEl.value||'').trim();
+  if(!name){acctStatusEl.textContent='請輸入學生姓名。';acctNameEl.focus();return;}
+  if(!isValidPin(pin)){
+    acctStatusEl.textContent='🔐 請設定 6 位數字學習密碼，不要用 123456 這種太簡單的組合喔！';
+    acctPinEl.focus();return;
+  }
+  acct.loginBusy=true;acctLoginBtn.disabled=true;acctLoginBtn.textContent='登入中…';
+  acctStatusEl.textContent='☁️ 連線雲端確認姓名和學習密碼…';
+  var local=loadLocalRecords()[name];
+  acct.name=name;acct.pin=pin;acct.record=normalizeMiddleRecord(local);
+  acct.cloudReady=false;acct.lastSync='';
+  var result='offline';
+  try{
+    var r=await sbFetch('/rest/v1/rpc/claim_student_record',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({p_name:name,p_pin:pin})});
+    if(r.ok){
+      var row=Array.isArray(r.data)?r.data[0]:null;
+      if(row&&row.status==='ok'){
+        result='ok';
+        if(row.record&&row.record.middle)acct.record=mergeMiddleRecords(acct.record,row.record.middle);
+        acct.cloudReady=true;
+      }else if(row&&row.status==='locked')result='locked';
+      else if(row&&row.status==='wrong_pin')result='wrong_pin';
+      else result='invalid';
+    }
+  }catch(e){result='offline';}
+  acct.loginBusy=false;acctLoginBtn.disabled=false;acctLoginBtn.textContent='登入開始';
+  if(result==='wrong_pin'||result==='locked'||result==='invalid'){
+    acct.name='';acct.pin='';acct.record=null;
+    acctStatusEl.textContent=result==='locked'
+      ?'🔐 學習密碼試太多次了，請等 10 分鐘再試，或找老師幫你重設。'
+      :'🔐 學習密碼不正確。第一次登入請設定一組新的；忘記密碼請找老師重設。';
+    acctPinEl.select();acctPinEl.focus();
+    return;
+  }
+  acct.mode='student';
+  saveLocalRecord();applyRecordToCloth();updateAcctBar();
+  showLocked('歡迎 '+name+'！繼續編織旅程 🧵');
+  checkMiddleCloud().then(function(){updateAcctBar();});
+  scheduleCloudSave();
+}
+function switchUser(){
+  if(acct.mode==='student')uploadCloudRecord();
+  acct.mode='none';acct.name='';acct.pin='';acct.record=null;
+  acct.cloudReady=false;acct.lastSync='';
+  acctPinEl.value='';
+  applyRecordToCloth();updateAcctBar();
+  acctNameEl.focus();
+}
+function startTeacherPreview(){
+  if(acct.mode==='student')uploadCloudRecord();
+  acct.mode='teacher';acct.name='';acct.pin='';acct.record=null;acct.cloudReady=false;
+  closeTeacher();
+  applyRecordToCloth();updateAcctBar();
+  showLocked('老師試玩模式：不記錄、不上傳 👩‍🏫');
+}
+acctLoginBtn.addEventListener('click',loginStudent);
+acctSwitchBtn.addEventListener('click',switchUser);
+[acctNameEl,acctPinEl].forEach(function(el){
+  el.addEventListener('keydown',function(e){if(e.key==='Enter')loginStudent();});
+});
+acctPinEl.addEventListener('input',function(){
+  acctPinEl.value=acctPinEl.value.replace(/\D/g,'').slice(0,6);
+});
+
+/* ----- in-page prompt dialog ----- */
+var promptOverlay=document.getElementById('promptOverlay');
+var promptText=document.getElementById('promptText');
+var promptInput=document.getElementById('promptInput');
+var promptOkBtn=document.getElementById('promptOkBtn');
+var promptCancelBtn=document.getElementById('promptCancelBtn');
+var promptResolve=null;
+function showPrompt(text,opts){
+  opts=opts||{};
+  return new Promise(function(resolve){
+    promptResolve=resolve;
+    promptText.textContent=text;
+    promptInput.hidden=!opts.input;
+    promptInput.type=opts.type||'text';
+    promptInput.placeholder=opts.placeholder||'';
+    promptInput.value=opts.value||'';
+    promptInput.inputMode=opts.inputMode||'';
+    promptCancelBtn.hidden=!!opts.noCancel;
+    promptOverlay.classList.add('open');
+    if(opts.input)setTimeout(function(){promptInput.focus();},30);
+  });
+}
+function closePrompt(value){
+  promptOverlay.classList.remove('open');
+  if(promptResolve){var r=promptResolve;promptResolve=null;r(value);}
+}
+promptOkBtn.addEventListener('click',function(){
+  closePrompt(promptInput.hidden?true:promptInput.value);
+});
+promptCancelBtn.addEventListener('click',function(){closePrompt(null);});
+promptInput.addEventListener('keydown',function(e){
+  if(e.key==='Enter')closePrompt(promptInput.value);
+});
+
+/* ----- teacher backend ----- */
+var teacherOverlay=document.getElementById('teacherOverlay');
+var teacherLock=document.getElementById('teacherLock');
+var teacherMain=document.getElementById('teacherMain');
+var teacherLockEmail=document.getElementById('teacherLockEmail');
+var teacherLockPw=document.getElementById('teacherLockPw');
+var teacherLockTitle=document.getElementById('teacherLockTitle');
+var teacherLockText=document.getElementById('teacherLockText');
+var teacherLockStatus=document.getElementById('teacherLockStatus');
+var teacherUnlockBtn=document.getElementById('teacherUnlockBtn');
+var teacherCloudEmail=document.getElementById('teacherCloudEmail');
+var teacherCloudPw=document.getElementById('teacherCloudPw');
+var teacherCloudStatus=document.getElementById('teacherCloudStatus');
+var teacherStudentList=document.getElementById('teacherStudentList');
+var teacherListNote=document.getElementById('teacherListNote');
+var teacherSqlBox=document.getElementById('teacherSqlBox');
+
+function openTeacher(){
+  teacherOverlay.classList.add('open');
+  teacherLockStatus.textContent='';
+  teacherLockPw.value='';
+  if(teacherUnlocked){
+    teacherLock.hidden=true;teacherMain.hidden=false;renderTeacherList();
+  }else{
+    teacherLock.hidden=false;teacherMain.hidden=true;
+    if(!teacherLockEmail.value&&teacherCloudEmail.value)teacherLockEmail.value=teacherCloudEmail.value;
+    setTimeout(function(){(teacherLockEmail.value?teacherLockPw:teacherLockEmail).focus();},30);
+  }
+}
+function closeTeacher(){teacherOverlay.classList.remove('open');}
+async function unlockTeacher(){
+  var email=String(teacherLockEmail.value||'').trim().toLowerCase();
+  var pw=String(teacherLockPw.value||'');
+  if(!email||!pw){teacherLockStatus.textContent='請輸入老師信箱和雲端密碼。';return;}
+  teacherUnlockBtn.disabled=true;teacherUnlockBtn.textContent='登入中…';
+  teacherLockStatus.textContent='☁️ 連線雲端確認老師帳號…';
+  try{
+    teacherCloudEmail.value=email;
+    await signInTeacher(email,pw);
+    teacherUnlocked=true;
+    teacherLockPw.value='';
+    teacherLock.hidden=true;teacherMain.hidden=false;
+    renderTeacherList();
+    fetchCloudRecords();
+  }catch(err){
+    teacherLockStatus.textContent='🔒 '+(err&&err.message?err.message:'登入失敗，請檢查信箱和密碼。');
+  }finally{
+    teacherUnlockBtn.disabled=false;teacherUnlockBtn.textContent='登入後台';
+  }
+}
+document.getElementById('teacherEntryBtn').addEventListener('click',openTeacher);
+document.getElementById('teacherLockCloseBtn').addEventListener('click',closeTeacher);
+document.getElementById('teacherCloseBtn').addEventListener('click',closeTeacher);
+teacherUnlockBtn.addEventListener('click',unlockTeacher);
+[teacherLockEmail,teacherLockPw].forEach(function(el){
+  el.addEventListener('keydown',function(e){if(e.key==='Enter')unlockTeacher();});
+});
+document.getElementById('teacherPreviewBtn').addEventListener('click',startTeacherPreview);
+document.getElementById('teacherLockPreviewBtn').addEventListener('click',startTeacherPreview);
+function mergedStudentMap(){
+  var map={};
+  var local=loadLocalRecords();
+  Object.keys(local).forEach(function(name){map[name]=normalizeMiddleRecord(local[name]);});
+  Object.keys(cloudRowsCache).forEach(function(name){
+    map[name]=map[name]?mergeMiddleRecords(map[name],cloudRowsCache[name])
+      :normalizeMiddleRecord(cloudRowsCache[name]);
+  });
+  if(acct.mode==='student'&&acct.name&&acct.record){
+    map[acct.name]=map[acct.name]?mergeMiddleRecords(map[acct.name],acct.record):acct.record;
+  }
+  return map;
+}
+function renderTeacherList(){
+  var map=mergedStudentMap();
+  var names=Object.keys(map).sort(function(a,b){
+    return String(map[b].lastAt||'').localeCompare(String(map[a].lastAt||''));
+  });
+  if(!names.length){
+    teacherStudentList.innerHTML='<p class="teacher-note" style="margin-top:12px">目前還沒有中級記錄。學生輸入姓名和學習密碼登入、開始闖關後，記錄就會出現在這裡；也可以按上面「從雲端更新」抓雲端記錄。</p>';
+    return;
+  }
+  teacherStudentList.innerHTML=names.map(function(name){
+    var rec=map[name];
+    var correct=rec.levels.reduce(function(s,l){return s+l.correct;},0);
+    var wrong=rec.levels.reduce(function(s,l){return s+l.wrong;},0);
+    var acc=(correct+wrong)>0?Math.round(correct/(correct+wrong)*100)+'%':'—';
+    var chips=rec.levels.map(function(l,i){
+      return '<div class="stu-lv'+(l.best>=5?' done':'')+'"><b><span class="dia" style="background:'+
+        ROW_COLORS[i]+'"></span>'+(i+1)+' '+escHtml(LEVEL_NAMES[i])+'</b>'+
+        '織紋 '+l.best+'/5・玩 '+l.plays+' 次・完成 '+l.completions+' 次<br>'+
+        '答對 '+l.correct+'・答錯 '+l.wrong+'</div>';
+    }).join('');
+    return '<div class="stu-card"><div class="stu-top"><span class="stu-name">'+escHtml(name)+
+      '</span><span class="stu-total">織紋 '+middleTotal(rec)+' / 45・完成 '+middleDoneCount(rec)+' / 9 關</span></div>'+
+      '<div class="stu-stats">答對 '+correct+'・答錯 '+wrong+'・答對率 '+acc+
+      '｜第八關模擬測驗：最佳 '+(rec.examAttempts?rec.examBest+' / 20':'尚未考')+
+      (rec.examLast!==null?'・最近 '+rec.examLast+' / 20':'')+
+      '｜第九關看圖說話：'+(rec.speakingDone?'已完成':'未完成')+
+      '<br>最後練習：'+fmtTime(rec.lastAt)+
+      (rec.lastLevel?'（第 '+rec.lastLevel+' 關 '+escHtml(LEVEL_NAMES[rec.lastLevel-1]||'')+'）':'')+'</div>'+
+      '<div class="stu-levels">'+chips+'</div>'+
+      '<div class="teacher-row">'+
+      '<button class="acct-btn" data-reset-pin="'+escHtml(name)+'">🔐 重設學習密碼</button>'+
+      '<button class="acct-btn" data-delete-local="'+escHtml(name)+'">刪除這台裝置的記錄</button>'+
+      '</div></div>';
+  }).join('');
+}
+teacherStudentList.addEventListener('click',async function(e){
+  var btn=e.target&&e.target.closest?e.target.closest('button'):null;
+  if(!btn)return;
+  var resetName=btn.getAttribute('data-reset-pin');
+  var deleteName=btn.getAttribute('data-delete-local');
+  if(resetName){
+    var pin=await showPrompt('幫「'+resetName+'」重設學習密碼：請輸入新的 6 位數字（不要用生日或 123456），重設後把新密碼告訴學生。初級和中級是同一組密碼，會一起換。\n老師已登入雲端，按確定就會重設。',
+      {input:true,inputMode:'numeric',placeholder:'新的 6 位學習密碼'});
+    if(pin===null)return;
+    pin=String(pin).trim();
+    if(!isValidPin(pin)){showPrompt('新學習密碼要是 6 位數字，而且不要用 123456 這種太簡單的組合。',{noCancel:true});return;}
+    try{
+      var token=await ensureTeacherToken();
+      var r=await sbFetch('/rest/v1/rpc/reset_student_pin',{method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({p_name:resetName,p_new_pin:pin})},token);
+      if(!r.ok)throw new Error('雲端回應 '+r.status);
+      if(r.data!==true){
+        showPrompt('雲端還沒有「'+resetName+'」的記錄。請學生先用姓名登入並設定學習密碼，之後忘記時老師再重設。',{noCancel:true});
+        return;
+      }
+      showPrompt('✅ 已重設「'+resetName+'」的學習密碼，請把新密碼告訴學生。',{noCancel:true});
+    }catch(err){
+      showPrompt('🔐 重設失敗：'+(err&&err.message?err.message:'請檢查網路和老師雲端帳號。'),{noCancel:true});
+    }
+  }
+  if(deleteName){
+    var ok=await showPrompt('確定刪除這台裝置上「'+deleteName+'」的中級記錄嗎？\n雲端裡的記錄不會被刪掉，下次從雲端更新會再出現。');
+    if(!ok)return;
+    try{
+      var all=loadLocalRecords();delete all[deleteName];
+      localStorage.setItem(LS_RECORDS,JSON.stringify(all));
+    }catch(err){}
+    renderTeacherList();
+  }
+});
+
+/* ----- teacher cloud ----- */
+async function signInTeacher(email,pw){
+  if(!email||!pw)throw new Error('請先輸入老師信箱和雲端密碼。');
+  var r=await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email:email,password:pw})});
+  if(!r.ok||!r.data||!r.data.access_token){
+    throw new Error('老師信箱或雲端密碼不正確，請確認是初級學習島用的那組 Supabase 老師帳號。');
+  }
+  var token=r.data.access_token;
+  var v=await sbFetch('/rest/v1/rpc/is_learning_island_teacher',{method:'POST',
+    headers:{'Content-Type':'application/json'},body:'{}'},token);
+  if(!v.ok||v.data!==true){
+    throw new Error('這個信箱不是雲端設定裡的老師信箱，看不到全部名單。請確認和初級學習島設定的是同一個信箱。');
+  }
+  teacherToken=token;
+  try{localStorage.setItem(LS_TEACHER_EMAIL,email);}catch(e){}
+  return token;
+}
+async function ensureTeacherToken(){
+  if(teacherToken)return teacherToken;
+  var email=String(teacherCloudEmail.value||'').trim().toLowerCase();
+  var pw=String(teacherCloudPw.value||'');
+  return signInTeacher(email,pw);
+}
+async function fetchCloudRecords(){
+  var btn=document.getElementById('teacherCloudFetchBtn');
+  if(btn)btn.disabled=true;
+  teacherCloudStatus.textContent='☁️ 連線雲端讀取學生記錄中…';
+  try{
+    var token=await ensureTeacherToken();
+    var path='/rest/v1/student_records?select=name,record,updated_at&order=updated_at.desc&limit=1000';
+    var r=await sbFetch(path,{method:'GET'},token);
+    if(r.status===401){teacherToken='';token=await ensureTeacherToken();r=await sbFetch(path,{method:'GET'},token);}
+    if(!r.ok)throw new Error('雲端回應 '+r.status+'，請稍後再試。');
+    var rows=Array.isArray(r.data)?r.data:[];
+    cloudRowsCache={};
+    var count=0;
+    rows.forEach(function(row){
+      var name=row&&row.name?String(row.name).trim().slice(0,20):'';
+      if(!name||!row.record||!row.record.middle)return;
+      cloudRowsCache[name]=normalizeMiddleRecord(row.record.middle);
+      count++;
+    });
+    renderTeacherList();
+    var supported=await checkMiddleCloud();
+    teacherListNote.textContent='已合併雲端 + 這台裝置的記錄，依最後練習時間排序。';
+    teacherCloudStatus.textContent='☁️ 已從雲端更新 '+count+' 位學生的中級記錄。'+
+      (supported===false?'提醒：中級雲端設定程式還沒執行，學生新記錄暫時只存在學生裝置，請照下面步驟執行一次。':'');
+  }catch(err){
+    teacherCloudStatus.textContent='☁️ '+(err&&err.message?err.message:'雲端連不上，請檢查網路。');
+  }finally{if(btn)btn.disabled=false;}
+}
+document.getElementById('teacherCloudFetchBtn').addEventListener('click',fetchCloudRecords);
+document.getElementById('teacherCloudTestBtn').addEventListener('click',async function(){
+  var btn=this;btn.disabled=true;
+  teacherCloudStatus.textContent='🔌 測試連線中…';
+  try{
+    var ping=await sbFetch('/rest/v1/rpc/learning_island_cloud_ping',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:'{}'});
+    if(!ping.ok)throw new Error('連不上初級雲端（'+ping.status+'），請檢查網路。');
+    var supported=await checkMiddleCloud();
+    teacherCloudStatus.textContent=supported
+      ?'✅ 連線成功，中級雲端記錄已啟用。學生登入後進度會自動上傳。'
+      :'✅ 已連上同一個 Supabase 專案，但中級雲端設定程式還沒執行。請照下面步驟執行一次，學生記錄就會開始上傳。';
+    var details=document.getElementById('teacherSqlDetails');
+    if(!supported&&details)details.open=true;
+  }catch(err){
+    teacherCloudStatus.textContent='🔌 '+(err&&err.message?err.message:'連不上，請檢查網路後再試。');
+  }finally{btn.disabled=false;}
+});
+document.getElementById('teacherCopySqlBtn').addEventListener('click',function(){
+  teacherSqlBox.value=MIDDLE_SQL;
+  function done(){teacherCloudStatus.textContent='✅ 中級雲端設定程式已複製！到 Supabase「SQL Editor → New query」，貼上後點 Run。';}
+  function fallback(){
+    teacherSqlBox.select();
+    try{document.execCommand('copy');done();return;}catch(e){}
+    teacherCloudStatus.textContent='請長按設定程式框，全選複製。';
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(MIDDLE_SQL).then(done,fallback);
+  }else fallback();
+});
+document.getElementById('teacherCsvBtn').addEventListener('click',function(){
+  var map=mergedStudentMap();
+  var names=Object.keys(map);
+  if(!names.length){showPrompt('目前還沒有學生記錄可以匯出。',{noCancel:true});return;}
+  function cell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
+  var lines=[['學生姓名','關卡','織紋(最佳/5)','遊玩次數','完成次數','答對','答錯','第八關最佳(/20)','第八關最近(/20)','第九關看圖說話','最後練習'].map(cell).join(',')];
+  names.forEach(function(name){
+    var rec=map[name];
+    rec.levels.forEach(function(l,i){
+      lines.push([name,(i+1)+' '+LEVEL_NAMES[i],l.best,l.plays,l.completions,l.correct,l.wrong,
+        rec.examAttempts?rec.examBest:'',rec.examLast===null?'':rec.examLast,
+        rec.speakingDone?'已完成':'未完成',fmtTime(rec.lastAt)].map(cell).join(','));
+    });
+  });
+  var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='中級編織旅程成績.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+});
+
+/* ----- init ----- */
+try{
+  var lastName=localStorage.getItem(LS_LAST_NAME);
+  if(lastName)acctNameEl.value=lastName;
+  var savedEmail=localStorage.getItem(LS_TEACHER_EMAIL);
+  if(savedEmail){teacherCloudEmail.value=savedEmail;teacherLockEmail.value=savedEmail;}
+}catch(e){}
+teacherSqlBox.value=MIDDLE_SQL;
+updateAcctBar();
 
 /* ---------- level 1: ramie garden dialogue ----------
    Sentences & audio: 原住民族語E樂園 句型篇高中版 太魯閣語 (CC BY-NC-SA 4.0),
@@ -2674,7 +3488,7 @@ function choose(btn,text){
        block a delayed autoplay, which left the follow-read silent. */
     playAudio(lv1Audio(item.n,'b'),null,followBtn,feedbackEl);
   }else{
-    btn.classList.add('wrong','shake');
+    btn.classList.add('wrong','shake');recordWrong(0);
     btn.disabled=true;
     setTimeout(function(){btn.classList.remove('shake');},450);
     feedbackEl.className='feedback hint';
@@ -2885,7 +3699,7 @@ function chooseStep(btn,num){
        The「跟讀」button above also lets the student replay it manually. */
     playAudio(lv2Word(item.id),null,follow2Btn,feedback2El);
   }else{
-    btn.classList.add('wrong','shake');
+    btn.classList.add('wrong','shake');recordWrong(1);
     btn.disabled=true;
     setTimeout(function(){btn.classList.remove('shake');},450);
     feedback2El.className='feedback hint';
@@ -3178,7 +3992,7 @@ function chooseMember(btn,kind){
        green「跟讀」button also replays the kinship word manually. */
     playAudio(lv3Word(item.id),null,follow3Btn,feedback3El);
   }else{
-    btn.classList.add('wrong','shake');
+    btn.classList.add('wrong','shake');recordWrong(2);
     btn.disabled=true;
     setTimeout(function(){btn.classList.remove('shake');},450);
     feedback3El.className='feedback hint';
@@ -3464,7 +4278,7 @@ function chooseSpot(btn,kind){
        green「跟讀」button also replays the key word manually. */
     playAudio(lv4Word(item.id),null,follow4Btn,feedback4El);
   }else{
-    btn.classList.add('wrong','shake');
+    btn.classList.add('wrong','shake');recordWrong(3);
     btn.disabled=true;
     setTimeout(function(){btn.classList.remove('shake');},450);
     feedback4El.className='feedback hint';
@@ -3872,7 +4686,7 @@ function chooseJudge(btn,saysMatch){
        green「跟讀」button also replays the animal word manually. */
     playAudio(lv5Word(item.id),null,follow5Btn,feedback5El);
   }else{
-    btn.classList.add('wrong','shake');
+    btn.classList.add('wrong','shake');recordWrong(4);
     btn.disabled=true;
     setTimeout(function(){btn.classList.remove('shake');},450);
     feedback5El.className='feedback hint';
@@ -4081,6 +4895,7 @@ function checkWeave6(){
     void loom6El.offsetWidth;
     loom6El.classList.add('shake');
     feedback6El.className='feedback hint';
+    recordWrong(5);
     feedback6El.textContent='順序還差一點，有 '+right+' 張位置對了（綠色的）。不扣分，再聽一次，點織布機上的詞卡可以退回重排。';
     feedback6El.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
   }
@@ -4849,6 +5664,7 @@ function submitExam8(auto){
     lv[7]=5;refreshUI();
   }
   document.getElementById('score8').textContent=score;
+  recordExam(score);
   document.getElementById('score8Msg').textContent=
     (timeUp8?'時間到，自動交卷。':'')+
     (score===20?'全部答對！你準備好迎接中級認證了。':
@@ -5313,7 +6129,7 @@ function choose9(btn,value){
        green follow-read button also replays the answer manually. */
     playAudio(item.aAudio,null,follow9Btn,feedback9El);
   }else{
-    btn.classList.add('wrong','shake');
+    btn.classList.add('wrong','shake');recordWrong(8);
     btn.disabled=true;
     setTimeout(function(){btn.classList.remove('shake');},450);
     feedback9El.className='feedback hint';
@@ -5458,6 +6274,7 @@ done9Btn.addEventListener('click',function(){
     return;
   }
   speakingDone9=true;
+  recordSpeaking();
   stopAudio();
   ownAudio9.pause();
   own9Btn.classList.remove('playing');
